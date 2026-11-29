@@ -11,12 +11,29 @@ import { authService } from '@/services/auth'
 import { useAuth } from '@/contexts/AuthContext'
 import { useLocalePath } from '@/hooks/useLocalePath'
 import { useBrandProfile } from '@/hooks/useBrandProfile'
-import { brandErrorStatus, readBrandTeamError } from '@/services/brand'
+import { brandErrorStatus, readBrandError, readBrandTeamError } from '@/services/brand'
 import { Loader2, AlertTriangle, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 const SUPPORT_EMAIL = 'office@shareyourparty.de'
 const SUPPORT_MAILTO = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Konto löschen')}`
+
+/*
+ * Die Fehlerantwort des Backends ist { data, status, message } ohne Codefeld.
+ * Die beiden 400-Fälle der Bestätigung sind deshalb nur am Text erkennbar:
+ *   DELETION_CONFIRMATION_REQUIRED: „Bitte bestätige die Löschung mit dem Code
+ *     aus der E-Mail oder mit deinem Passwort."
+ *   DELETION_OTP_INVALID: „Der Code ist ungültig oder abgelaufen."
+ * Geprüft wird auf Wortteile statt auf den genauen Satz, damit eine leichte
+ * Umformulierung im Backend nicht stillschweigend durchrutscht.
+ */
+function isConfirmationRequired(message: string): boolean {
+  return /DELETION_CONFIRMATION_REQUIRED|bestätige die Löschung|confirm the deletion/i.test(message)
+}
+
+function isCodeInvalid(message: string): boolean {
+  return /\bcode\b/i.test(message) && /falsch|ungültig|abgelaufen|invalid|expired|wrong|incorrect/i.test(message)
+}
 
 interface DeleteAccountModalProps {
   open: boolean
@@ -39,6 +56,9 @@ export function DeleteAccountModal({ open, onClose }: DeleteAccountModalProps) {
   const [otp, setOtp] = useState('')
   const [loading, setLoading] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  // 409: Das Backend sperrt die Löschung (offene Aufträge, künftige Events mit
+  // Tickets, offene Auszahlung) — dann steht über dem Servertext eine Überschrift.
+  const [deleteBlocked, setDeleteBlocked] = useState(false)
   // 409 vom Lösch-Endpunkt: Ein Inhaber mit Team muss die Brand erst übertragen.
   // Die Meldung nennt die Inhaberschaft nur in diesem Fall, nicht bei offenen Aufträgen.
   const [showTeamLink, setShowTeamLink] = useState(false)
@@ -48,8 +68,40 @@ export function DeleteAccountModal({ open, onClose }: DeleteAccountModalProps) {
 
   const resetErrors = () => {
     setDeleteError(null)
+    setDeleteBlocked(false)
     setShowTeamLink(false)
     setShowSupportLink(false)
+  }
+
+  /**
+   * Gemeinsame Fehleranzeige beider Schritte (Code anfordern, endgültig löschen):
+   *   409  → Überschrift + Servertext unverändert + Link zum Team (Servertext
+   *          nennt die Inhaberschaft) oder zum Support
+   *   ≥500 → übersetzter Hinweis statt des rohen Servertexts
+   *   sonst → Servertext bzw. Drossel-/Rückfalltext wie bisher
+   * Schrittspezifische Fälle (400/401 der Bestätigung) behandelt handleDelete vorher.
+   */
+  const showServerError = (error: unknown) => {
+    const status = brandErrorStatus(error)
+    if (status === 409) {
+      const serverMessage = readBrandTeamError(error, t('errors.general'), t('common.rateLimited'))
+      const teamRule = /inhaberschaft/i.test(serverMessage)
+      setDeleteBlocked(true)
+      setDeleteError(serverMessage)
+      setShowTeamLink(teamRule)
+      setShowSupportLink(!teamRule)
+      return
+    }
+    if (status !== undefined && status >= 500) {
+      setDeleteError(
+        t('settings.deleteFailed', {
+          defaultValue:
+            'Das Konto konnte gerade nicht gelöscht werden. Bitte versuche es später erneut oder wende dich an den Support.',
+        }),
+      )
+      return
+    }
+    setDeleteError(readBrandTeamError(error, t('errors.general'), t('common.rateLimited')))
   }
 
   const handleRequestCode = async () => {
@@ -66,7 +118,8 @@ export function DeleteAccountModal({ open, onClose }: DeleteAccountModalProps) {
         }),
       })
     } catch (error: unknown) {
-      setDeleteError(readBrandTeamError(error, t('errors.general'), t('common.rateLimited')))
+      // Bei 409 bleibt der Schritt 'request': Es wurde kein Code verschickt.
+      showServerError(error)
     } finally {
       setLoading(false)
     }
@@ -89,16 +142,28 @@ export function DeleteAccountModal({ open, onClose }: DeleteAccountModalProps) {
       logout()
     } catch (error: unknown) {
       const status = brandErrorStatus(error)
-      if (status === 400 || status === 401) {
+      if (status === 401) {
         setDeleteError(t('settings.deleteCodeInvalid', { defaultValue: 'Der Code ist falsch oder abgelaufen.' }))
         return
       }
-      const errorMessage = readBrandTeamError(error, t('errors.general'), t('common.rateLimited'))
-      setDeleteError(errorMessage)
-      const conflict = status === 409
-      const teamRule = conflict && /inhaberschaft/i.test(errorMessage)
-      setShowTeamLink(teamRule)
-      setShowSupportLink(conflict && !teamRule)
+      if (status === 400) {
+        // Nur die Code-Meldung des Servers gilt als falscher Code; jede andere
+        // 400 zeigt den Servertext.
+        const serverMessage = readBrandError(error, '')
+        if (isConfirmationRequired(serverMessage)) {
+          setDeleteError(
+            t('settings.deleteConfirmationRequired', {
+              defaultValue: 'Bitte bestätige die Löschung mit einem Code oder deinem Passwort.',
+            }),
+          )
+        } else if (isCodeInvalid(serverMessage)) {
+          setDeleteError(t('settings.deleteCodeInvalid', { defaultValue: 'Der Code ist falsch oder abgelaufen.' }))
+        } else {
+          setDeleteError(serverMessage || t('errors.general'))
+        }
+        return
+      }
+      showServerError(error)
     } finally {
       setLoading(false)
     }
@@ -184,8 +249,13 @@ export function DeleteAccountModal({ open, onClose }: DeleteAccountModalProps) {
           )}
 
           {deleteError && (
-            <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4 text-sm" role="alert">
-              {deleteError}
+            <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4 text-sm space-y-1" role="alert">
+              {deleteBlocked && (
+                <p className="font-medium text-destructive">
+                  {t('settings.deleteBlockedTitle', { defaultValue: 'Dein Konto kann gerade nicht gelöscht werden' })}
+                </p>
+              )}
+              <p>{deleteError}</p>
             </div>
           )}
 

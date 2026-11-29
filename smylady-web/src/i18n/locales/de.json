@@ -1781,6 +1781,9 @@
     "deleteCodeLabel": "Bestätigungscode aus der E-Mail",
     "deleteCodeResend": "Code erneut senden",
     "deleteCodeInvalid": "Der Code ist falsch oder abgelaufen.",
+    "deleteConfirmationRequired": "Bitte bestätige die Löschung mit einem Code oder deinem Passwort.",
+    "deleteBlockedTitle": "Dein Konto kann gerade nicht gelöscht werden",
+    "deleteFailed": "Das Konto konnte gerade nicht gelöscht werden. Bitte versuche es später erneut oder wende dich an den Support.",
     "deleteRetentionNote": "Zahlungs- und Ticketdaten müssen wir aus steuerrechtlichen Gründen 7 Jahre aufbewahren (§ 132 BAO). Sie werden pseudonymisiert und nicht mehr mit deinem Namen oder deiner E-Mail-Adresse verknüpft."
   },
   "spotify": {
