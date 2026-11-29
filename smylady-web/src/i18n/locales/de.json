@@ -1783,6 +1783,12 @@
     "deleteCodeInvalid": "Der Code ist falsch oder abgelaufen.",
     "deleteConfirmationRequired": "Bitte bestätige die Löschung mit einem Code oder deinem Passwort.",
     "deleteBlockedTitle": "Dein Konto kann gerade nicht gelöscht werden",
+    "deleteBlocked": {
+      "brandTeam": "Du bist Inhaber einer Brand mit weiteren Mitgliedern. Übertrage zuerst die Inhaberschaft an ein Mitglied, dann kannst du dein Konto löschen.",
+      "brandOrders": "Dein Konto kann nicht gelöscht werden, solange Aufträge deiner Brand offen oder bezahlt sind. Bitte wende dich an den Support, wir helfen dir dabei.",
+      "futureEvents": "Dein Konto kann nicht gelöscht werden, solange du Events in der Zukunft mit gebuchten Tickets hast. Bitte wende dich an den Support, wir helfen dir dabei.",
+      "openPayout": "Dein Konto kann nicht gelöscht werden, solange Auszahlungen für deine Aufträge offen sind. Bitte wende dich an den Support, wir helfen dir dabei."
+    },
     "deleteFailed": "Das Konto konnte gerade nicht gelöscht werden. Bitte versuche es später erneut oder wende dich an den Support.",
     "deleteRetentionNote": "Zahlungs- und Ticketdaten müssen wir aus steuerrechtlichen Gründen 7 Jahre aufbewahren (§ 132 BAO). Sie werden pseudonymisiert und nicht mehr mit deinem Namen oder deiner E-Mail-Adresse verknüpft."
   },

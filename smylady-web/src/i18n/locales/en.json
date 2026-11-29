@@ -1821,6 +1821,12 @@
     "deleteCodeInvalid": "The code is wrong or has expired.",
     "deleteConfirmationRequired": "Please confirm the deletion with a code or your password.",
     "deleteBlockedTitle": "Your account can't be deleted right now",
+    "deleteBlocked": {
+      "brandTeam": "You own a brand with other members. First transfer ownership to a member, then you can delete your account.",
+      "brandOrders": "Your account can't be deleted while your brand has open or paid orders. Please contact support, we'll help you with this.",
+      "futureEvents": "Your account can't be deleted while you have upcoming events with booked tickets. Please contact support, we'll help you with this.",
+      "openPayout": "Your account can't be deleted while payouts for your orders are still open. Please contact support, we'll help you with this."
+    },
     "deleteFailed": "Your account couldn't be deleted right now. Please try again later or contact support.",
     "deleteRetentionNote": "We are legally required to keep payment and ticket data for 7 years for tax purposes (§ 132 BAO). It is pseudonymised and no longer linked to your name or email address."
   },

@@ -19,8 +19,41 @@ const SUPPORT_EMAIL = 'office@shareyourparty.de'
 const SUPPORT_MAILTO = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Konto löschen')}`
 
 /*
- * Die Fehlerantwort des Backends ist { data, status, message } ohne Codefeld.
- * Die beiden 400-Fälle der Bestätigung sind deshalb nur am Text erkennbar:
+ * Löschsperren (409): Das Backend schickt neben dem deutschen `message` ein
+ * stabiles `code` (ACCOUNT_DELETION_BLOCK_CODE in constants/errors/user.ts).
+ * Bekannte Codes werden übersetzt; die deutschen Rückfalltexte sind wörtlich
+ * die des Backends (account-deletion-blocks.ts, brand/brand-account-deletion.ts).
+ */
+type DeletionBlockKey = 'brandTeam' | 'brandOrders' | 'futureEvents' | 'openPayout'
+
+const DELETION_BLOCK_KEYS: Record<string, DeletionBlockKey> = {
+  DELETION_BLOCKED_BRAND_TEAM: 'brandTeam',
+  DELETION_BLOCKED_BRAND_ORDERS: 'brandOrders',
+  DELETION_BLOCKED_FUTURE_EVENTS: 'futureEvents',
+  DELETION_BLOCKED_OPEN_PAYOUT: 'openPayout',
+}
+
+const DELETION_BLOCK_DEFAULTS: Record<DeletionBlockKey, string> = {
+  brandTeam:
+    'Du bist Inhaber einer Brand mit weiteren Mitgliedern. Übertrage zuerst die Inhaberschaft an ein Mitglied, dann kannst du dein Konto löschen.',
+  brandOrders:
+    'Dein Konto kann nicht gelöscht werden, solange Aufträge deiner Brand offen oder bezahlt sind. Bitte wende dich an den Support, wir helfen dir dabei.',
+  futureEvents:
+    'Dein Konto kann nicht gelöscht werden, solange du Events in der Zukunft mit gebuchten Tickets hast. Bitte wende dich an den Support, wir helfen dir dabei.',
+  openPayout:
+    'Dein Konto kann nicht gelöscht werden, solange Auszahlungen für deine Aufträge offen sind. Bitte wende dich an den Support, wir helfen dir dabei.',
+}
+
+/** Der Fall zum Feld `code` der Fehlerantwort, sonst undefined (unbekannt oder fehlend). */
+function deletionBlockKey(error: unknown): DeletionBlockKey | undefined {
+  const code = (error as { response?: { data?: { code?: unknown } } })?.response?.data?.code
+  if (typeof code !== 'string' || !Object.prototype.hasOwnProperty.call(DELETION_BLOCK_KEYS, code)) return undefined
+  return DELETION_BLOCK_KEYS[code]
+}
+
+/*
+ * Die 400-Fälle der Bestätigung haben kein Codefeld ({ data, status, message })
+ * und sind deshalb nur am Text erkennbar:
  *   DELETION_CONFIRMATION_REQUIRED: „Bitte bestätige die Löschung mit dem Code
  *     aus der E-Mail oder mit deinem Passwort."
  *   DELETION_OTP_INVALID: „Der Code ist ungültig oder abgelaufen."
@@ -75,8 +108,11 @@ export function DeleteAccountModal({ open, onClose }: DeleteAccountModalProps) {
 
   /**
    * Gemeinsame Fehleranzeige beider Schritte (Code anfordern, endgültig löschen):
-   *   409  → Überschrift + Servertext unverändert + Link zum Team (Servertext
-   *          nennt die Inhaberschaft) oder zum Support
+   *   409  → Überschrift + Sperrtext + Link zum Team oder zum Support.
+   *          Sperrtext: bei bekanntem `code` übersetzt (settings.deleteBlocked.*),
+   *          sonst der Servertext unverändert. Team-Link bei
+   *          DELETION_BLOCKED_BRAND_TEAM oder wenn der Servertext die
+   *          Inhaberschaft nennt.
    *   ≥500 → übersetzter Hinweis statt des rohen Servertexts
    *   sonst → Servertext bzw. Drossel-/Rückfalltext wie bisher
    * Schrittspezifische Fälle (400/401 der Bestätigung) behandelt handleDelete vorher.
@@ -85,9 +121,14 @@ export function DeleteAccountModal({ open, onClose }: DeleteAccountModalProps) {
     const status = brandErrorStatus(error)
     if (status === 409) {
       const serverMessage = readBrandTeamError(error, t('errors.general'), t('common.rateLimited'))
-      const teamRule = /inhaberschaft/i.test(serverMessage)
+      const blockKey = deletionBlockKey(error)
+      const teamRule = blockKey === 'brandTeam' || /inhaberschaft/i.test(serverMessage)
       setDeleteBlocked(true)
-      setDeleteError(serverMessage)
+      setDeleteError(
+        blockKey
+          ? t(`settings.deleteBlocked.${blockKey}`, { defaultValue: DELETION_BLOCK_DEFAULTS[blockKey] })
+          : serverMessage,
+      )
       setShowTeamLink(teamRule)
       setShowSupportLink(!teamRule)
       return
