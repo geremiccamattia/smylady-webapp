@@ -13,7 +13,7 @@ import { useToast } from '@/hooks/use-toast'
 import { ToastAction } from '@/components/ui/toast'
 import { useGetConnectedAccount } from '@/hooks/useStripe'
 import { eventsService } from '@/services/events'
-import { brandService, isCreatorEventDayLocked, type BrandOrder } from '@/services/brand'
+import { brandService, isCreatorEventDayLocked, isCreatorEventLocationBound, type BrandOrder } from '@/services/brand'
 import { useLocalePath } from '@/hooks/useLocalePath'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTranslation } from 'react-i18next'
@@ -70,6 +70,11 @@ function CreateEventContent({ brandOrder }: { brandOrder?: BrandOrder }) {
   const creatorMode = Boolean(brandOrder)
   const queryClient = useQueryClient()
   const dayLocked = brandOrder ? isCreatorEventDayLocked(brandOrder) : false
+  // Ab derselben Phase ist das Event an den Ort des Auftrags gebunden: Vor
+  // Ort bleibt Pflicht (Online und „Standort folgt“ gesperrt), den genauen
+  // Ort wählt die Brand selbst; die Nähe prüft das Backend. Nur wenn der
+  // Auftrag einen Ort mit Koordinaten hat (sonst prüft das Backend nichts).
+  const locationBound = brandOrder ? isCreatorEventLocationBound(brandOrder) : false
   const orderImageUrl = brandOrder?.eventImageThumbnailUrl || brandOrder?.eventImageUrl || ''
   const searchParams = useSearchParams()
   const communityIdFromUrl = searchParams.get('communityId')
@@ -1149,6 +1154,7 @@ function CreateEventContent({ brandOrder }: { brandOrder?: BrandOrder }) {
                       variant={locationType === 'online' ? 'default' : 'outline'}
                       size="sm"
                       onClick={() => setLocationType('online')}
+                      disabled={locationBound}
                     >
                       💻 {t('createEvent.locationOnline', { defaultValue: 'Online' })}
                     </Button>
@@ -1157,10 +1163,33 @@ function CreateEventContent({ brandOrder }: { brandOrder?: BrandOrder }) {
                       variant={locationType === 'tba' ? 'default' : 'outline'}
                       size="sm"
                       onClick={() => setLocationType('tba')}
+                      disabled={locationBound}
                     >
                       📌 {t('createEvent.locationTba', { defaultValue: 'Standort folgt' })}
                     </Button>
                   </div>
+                  {/* Wie die Tagessperre: Ab der Creator-Anfrage bleibt das
+                      Event vor Ort (Online und „Standort folgt“ gesperrt). Den
+                      genauen Ort wählt die Brand im Feld unten; ob er nah genug
+                      am Ort des Auftrags liegt, prüft das Backend. */}
+                  {locationBound && (
+                    <div className="space-y-1">
+                      <p className="text-xs text-muted-foreground">
+                        {t('creatorEvent.locationLocked', {
+                          defaultValue:
+                            'Der Ort des Events ist mit den Creatorn abgestimmt. Du kannst den genauen Veranstaltungsort wählen, er muss aber in der Nähe des angegebenen Ortes liegen. „Online“ und „Standort folgt“ sind nicht mehr möglich. Für einen ganz anderen Ort melde dich bitte bei uns.',
+                        })}
+                      </p>
+                      {brandOrder?.eventLocation && (
+                        <p className="text-xs text-muted-foreground">
+                          {t('creatorEvent.orderLocation', {
+                            location: brandOrder.eventLocation,
+                            defaultValue: 'Ort laut Auftrag: {{location}}',
+                          })}
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {locationType === 'physical' && (

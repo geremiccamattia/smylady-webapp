@@ -145,6 +145,9 @@ function OrderForm() {
   // Getippter Text ist Freitext ohne Koordinaten — das Event erschiene dann
   // weder auf der Karte noch in der Umkreissuche.
   const [eventCoordinates, setEventCoordinates] = useState<{ lat: number; lng: number } | null>(null)
+  // Fehlerzustand des Orts nach einem Einreich-Versuch ohne gewählten
+  // Vorschlag; ein gewählter Vorschlag hebt ihn auf.
+  const [locationError, setLocationError] = useState(false)
   // Die Suche hängt am zuletzt getippten Text, nicht am Feldwert: Ein
   // gewählter Vorschlag oder ein geladener Entwurf soll keine neue Suche
   // auslösen und die Liste nicht ungefragt wieder öffnen.
@@ -226,7 +229,7 @@ function OrderForm() {
   }, [existing.data])
 
   // Adresssuche wie beim Anlegen eines Events (CreateEvent): 500 ms nach der
-  // letzten Eingabe, ab drei Zeichen, höchstens fünf Treffer aus AT/DE/CH.
+  // letzten Eingabe, ab drei Zeichen, höchstens fünf Treffer aus AT/DE.
   useEffect(() => {
     const query = locationQuery.trim()
     if (query.length < 3) {
@@ -238,7 +241,7 @@ function OrderForm() {
     const timer = setTimeout(async () => {
       try {
         const res = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5&addressdetails=1&countrycodes=at,de,ch`,
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5&addressdetails=1&countrycodes=at,de`,
         )
         const data = await res.json()
         if (stale) return
@@ -272,6 +275,7 @@ function OrderForm() {
     setEventLocation(suggestion.display_name)
     setEventCoordinates(Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null)
     setShowLocationDropdown(false)
+    setLocationError(false)
   }
 
   const fail = (error: unknown, fallback: string) =>
@@ -388,6 +392,21 @@ function OrderForm() {
       return problem(
         t('brandDashboard.validateEventPast', { defaultValue: 'Das Event liegt in der Vergangenheit. Bitte prüfe das Datum.' }),
       )
+    }
+    // Der Ort ist Pflicht zum Einreichen und muss aus den Vorschlägen
+    // gewählt sein: Name UND Koordinaten (Backend: 'eventLocation' in
+    // data.missing). Weitergetippter Text oder ein Entwurf mit Ortsname ohne
+    // Koordinaten gilt als nicht gewählt. Im Entwurf darf er fehlen. Mit
+    // verknüpftem Event sind die Felder gesperrt — dort nicht blockieren,
+    // das Backend entscheidet.
+    if (submit && !eventLinked) {
+      const locationPicked = Boolean(eventLocation.trim() && eventCoordinates)
+      setLocationError(!locationPicked)
+      if (!locationPicked) {
+        return problem(
+          t('brandDashboard.validateEventLocation', { defaultValue: 'Bitte wähle den Ort aus den Vorschlägen aus.' }),
+        )
+      }
     }
     // Das Eventbild ist Pflicht zum Einreichen (Backend: 'eventImage' in
     // data.missing). Im Entwurf darf es noch fehlen.
@@ -774,11 +793,13 @@ function OrderForm() {
                 Koordinaten mit; weitergetippt wird der Text wieder Freitext
                 ohne Koordinaten. */}
             <div className="space-y-2" ref={locationSearchRef}>
-              <Label htmlFor="eventLocation">{t('brandDashboard.fieldEventLocation', { defaultValue: 'Ort' })}</Label>
+              <Label htmlFor="eventLocation">{t('brandDashboard.fieldEventLocation', { defaultValue: 'Ort' })} *</Label>
               <div className="relative">
                 <Input
                   id="eventLocation"
                   value={eventLocation}
+                  aria-invalid={locationError || undefined}
+                  className={locationError ? 'border-destructive focus-visible:ring-destructive' : undefined}
                   onChange={(e) => {
                     setEventLocation(e.target.value)
                     setLocationQuery(e.target.value)
@@ -809,6 +830,14 @@ function OrderForm() {
                 <p className="text-xs text-green-700 dark:text-green-400 flex items-center gap-1">
                   <Check className="h-3.5 w-3.5" />
                   {t('brandDashboard.addressRecognized', { defaultValue: 'Adresse erkannt' })}
+                </p>
+              )}
+              {/* Text ohne gewählten Vorschlag (weitergetippt oder ein alter
+                  Entwurf mit Ortsname ohne Koordinaten): noch kein gültiger
+                  Ort. Nach einem Einreich-Versuch als Fehler. */}
+              {!eventCoordinates && (locationError || eventLocation.trim() !== '') && (
+                <p className={`text-xs ${locationError ? 'text-destructive' : 'text-amber-600 dark:text-amber-400'}`} role={locationError ? 'alert' : undefined}>
+                  {t('brandDashboard.validateEventLocation', { defaultValue: 'Bitte wähle den Ort aus den Vorschlägen aus.' })}
                 </p>
               )}
               <p className="text-xs text-muted-foreground">

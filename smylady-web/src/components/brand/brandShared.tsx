@@ -102,6 +102,9 @@ export function useBrandLabels() {
       eventDateInPast: t('brandDashboard.missingEventDateInPast', {
         defaultValue: 'Das Event liegt in der Vergangenheit',
       }),
+      eventLocation: t('brandDashboard.missingEventLocation', {
+        defaultValue: 'der Ort des Events (bitte aus den Vorschlägen der Adresssuche auswählen)',
+      }),
       eventImage: t('brandDashboard.missingEventImage', { defaultValue: 'ein Eventbild' }),
       deliverables: t('brandDashboard.missingDeliverables', { defaultValue: 'mindestens ein gewünschter Inhalt' }),
     })[code] ?? code

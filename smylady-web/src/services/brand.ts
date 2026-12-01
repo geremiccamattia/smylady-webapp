@@ -663,11 +663,35 @@ export function canPublishCreatorEvent(order: Pick<BrandOrder, 'status'>): boole
 }
 
 /**
- * Ab der Creator-Anfrage ist der Tag des Events mit den Creatorn abgestimmt
- * (Backend: BRAND_EVENT_DAY_LOCKED_STATUSES) und im Formular fest.
+ * Ab der Creator-Anfrage sind Tag und Ort des Events mit den Creatorn
+ * abgestimmt (Backend: BRAND_EVENT_DAY_LOCKED_STATUSES, gilt für beide
+ * Sperren). Eine Liste für Tages- und Ortssperre.
  */
+export const CREATOR_EVENT_LOCKED_STATUSES: readonly BrandOrderStatus[] = [
+  'creators_requested',
+  'offer_sent',
+  'awaiting_payment',
+  'confirmed',
+  'completed',
+]
+
+/** Der Tag des Creator-Events ist im Formular fest. */
 export function isCreatorEventDayLocked(order: Pick<BrandOrder, 'status'>): boolean {
-  return ['creators_requested', 'offer_sent', 'awaiting_payment', 'confirmed', 'completed'].includes(order.status)
+  return CREATOR_EVENT_LOCKED_STATUSES.includes(order.status)
+}
+
+/**
+ * Das Creator-Event ist an den Ort des Auftrags gebunden: Sperrstatus UND
+ * ein Ort mit Koordinaten am Auftrag. Im Formular sind dann „Online“ und
+ * „Standort folgt“ gesperrt; den genauen Veranstaltungsort wählt die Brand
+ * weiter selbst, das Backend prüft die Nähe (brandEventLocationViolation,
+ * Toleranz dort). Altaufträge ohne Koordinaten prüft das Backend nicht,
+ * dort bleibt alles frei.
+ */
+export function isCreatorEventLocationBound(
+  order: Pick<BrandOrder, 'status' | 'eventLocation' | 'eventCoordinates'>,
+): boolean {
+  return isCreatorEventDayLocked(order) && Boolean(order.eventLocation && order.eventCoordinates)
 }
 
 export function isOfferExpired(order: Pick<BrandOrder, 'offerExpiresAt'>, now: Date = new Date()): boolean {
@@ -1028,8 +1052,9 @@ export function isPayoutAccountError(error: unknown): boolean {
 /**
  * Die fehlenden Felder aus der 400-Antwort von POST /brand-orders/:id/submit
  * (data.missing: 'goal' | 'budget' | 'eventName' | 'eventDate' |
- * 'eventDateInPast' | 'eventImage' | 'deliverables'). Leer, wenn es keine
- * solche Liste gibt.
+ * 'eventDateInPast' | 'eventLocation' | 'eventImage' | 'deliverables').
+ * Leer, wenn es keine solche Liste gibt. 'eventLocation' heisst: kein Ort
+ * mit Koordinaten, also nicht aus den Vorschlägen der Adresssuche gewählt.
  */
 export function readMissingFields(error: unknown): string[] {
   if (!axios.isAxiosError(error)) return []
