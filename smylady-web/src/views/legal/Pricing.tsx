@@ -47,12 +47,12 @@ export default function Pricing() {
             </thead>
             <tbody>
               <tr className="border-t">
-                <td className="px-4 py-3">{t('pricing.upTo50', { defaultValue: '€1,00 – €50,00' })}</td>
-                <td className="px-4 py-3 text-right font-medium">4%</td>
+                <td className="px-4 py-3">{t('pricing.upTo100', { defaultValue: '€1,00 – €100,00' })}</td>
+                <td className="px-4 py-3 text-right font-medium">5%</td>
               </tr>
               <tr className="border-t bg-muted/20">
-                <td className="px-4 py-3">{t('pricing.over50', { defaultValue: 'Über €50,00' })}</td>
-                <td className="px-4 py-3 text-right font-medium">5%</td>
+                <td className="px-4 py-3">{t('pricing.over100', { defaultValue: 'Über €100,00 bis €200,00' })}</td>
+                <td className="px-4 py-3 text-right font-medium">4%</td>
               </tr>
             </tbody>
           </table>
@@ -65,7 +65,7 @@ export default function Pricing() {
           {t('pricing.guestFees', { defaultValue: 'Gebühren für Gäste' })}
         </h2>
         <p className="text-sm text-muted-foreground mb-4">
-          {t('pricing.guestFeesDesc', { defaultValue: 'Die Gästegebühr wird beim Ticketkauf zum Ticketpreis hinzugerechnet und transparently ausgewiesen.' })}
+          {t('pricing.guestFeesDesc', { defaultValue: 'Die Gästegebühr wird beim Ticketkauf zum Ticketpreis hinzugerechnet und transparent ausgewiesen.' })}
         </p>
         <div className="rounded-xl border overflow-hidden">
           <table className="w-full text-sm">
@@ -77,12 +77,12 @@ export default function Pricing() {
             </thead>
             <tbody>
               <tr className="border-t">
-                <td className="px-4 py-3">{t('pricing.upTo50', { defaultValue: '€1,00 – €50,00' })}</td>
-                <td className="px-4 py-3 text-right font-medium">3%</td>
+                <td className="px-4 py-3">{t('pricing.upTo100', { defaultValue: '€1,00 – €100,00' })}</td>
+                <td className="px-4 py-3 text-right font-medium">4%</td>
               </tr>
               <tr className="border-t bg-muted/20">
-                <td className="px-4 py-3">{t('pricing.over50', { defaultValue: 'Über €50,00' })}</td>
-                <td className="px-4 py-3 text-right font-medium">4%</td>
+                <td className="px-4 py-3">{t('pricing.over100', { defaultValue: 'Über €100,00 bis €200,00' })}</td>
+                <td className="px-4 py-3 text-right font-medium">3%</td>
               </tr>
             </tbody>
           </table>
@@ -103,26 +103,29 @@ export default function Pricing() {
             <span>€20,00</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-muted-foreground">{t('pricing.guestFeeLabel', { defaultValue: 'Gästegebühr (3%)' })}</span>
-            <span>+ €0,60</span>
+            <span className="text-muted-foreground">{t('pricing.guestFeeLabel', { defaultValue: 'Gästegebühr (4%)' })}</span>
+            <span>+ €0,80</span>
           </div>
           <div className="flex justify-between font-semibold border-t pt-2 mt-2">
             <span>{t('pricing.guestTotal', { defaultValue: 'Gast zahlt insgesamt' })}</span>
-            <span>€20,60</span>
+            <span>€20,80</span>
           </div>
           <div className="flex justify-between text-muted-foreground border-t pt-2 mt-2">
-            <span>{t('pricing.organizerFeeLabel', { defaultValue: 'Veranstaltergebühr (4%)' })}</span>
-            <span>– €0,80</span>
+            <span>{t('pricing.organizerFeeLabel', { defaultValue: 'Veranstaltergebühr (5%)' })}</span>
+            <span>– €1,00</span>
           </div>
           <div className="flex justify-between font-semibold">
             <span>{t('pricing.organizerReceives', { defaultValue: 'Veranstalter erhält' })}</span>
-            <span>€19,20</span>
+            <span>€19,00</span>
           </div>
           <div className="flex justify-between text-primary font-semibold">
             <span>{t('pricing.sypReceives', { defaultValue: 'Share Your Party erhält' })}</span>
-            <span>€1,40</span>
+            <span>€1,80</span>
           </div>
         </div>
+        <p className="text-xs text-muted-foreground mt-3">
+          {t('pricing.roundingNote', { defaultValue: 'Gebühren werden auf Cent gerundet.' })}
+        </p>
       </div>
 
       {/* Boost */}

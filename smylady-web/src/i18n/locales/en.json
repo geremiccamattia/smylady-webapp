@@ -1087,13 +1087,14 @@
     "termsNote": "More information can be found in our",
     "ticketPrice": "Ticket Price",
     "fee": "Fee",
-    "upTo50": "€1.00 – €50.00",
-    "over50": "Over €50.00",
-    "guestFeeLabel": "Guest Fee (3%)",
+    "upTo100": "€1.00 – €100.00",
+    "over100": "Over €100.00 up to €200.00",
+    "guestFeeLabel": "Guest Fee (4%)",
     "guestTotal": "Guest pays in total",
-    "organizerFeeLabel": "Organizer Fee (4%)",
+    "organizerFeeLabel": "Organizer Fee (5%)",
     "organizerReceives": "Organizer receives",
-    "sypReceives": "Share Your Party receives"
+    "sypReceives": "Share Your Party receives",
+    "roundingNote": "Fees are rounded to the nearest cent."
   },
   "legal": {
     "privacy": "Privacy Policy",
