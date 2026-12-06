@@ -33,7 +33,7 @@ import BoostModal from '@/components/events/BoostModal'
 import { OpeningHours } from '@/components/events/OpeningHours'
 import { SlotPicker } from '@/components/events/SlotPicker'
 import { normalizeSchedule } from '@/lib/eventSchedule'
-import { ticketsService } from '@/services/tickets'
+import { ticketsService, getRefundPreviewAmounts } from '@/services/tickets'
 import { chatService } from '@/services/chat'
 import { memoriesService, getMemoryUrl, getMemoryType, getMemoryId, getMemoryDate, getUploadedByInfo, isMemoryHighlighted, resolveUploader, type Memory } from '@/services/memories'
 import { useTranslation } from 'react-i18next'
@@ -497,6 +497,7 @@ export default function EventDetailClient({ id }: Props) {
     ),
     enabled: !!purchasedTicket && showCancelConfirm,
   })
+  const refundAmounts = refundPreview ? getRefundPreviewAmounts(refundPreview) : {}
 
   const cancelMutation = useMutation({
     mutationFn: (ticketId: string) => ticketsService.cancelTicket(ticketId),
@@ -2132,11 +2133,11 @@ export default function EventDetailClient({ id }: Props) {
                     </div>
                     <div className="flex justify-between text-sm text-muted-foreground">
                       <span>Bezahlt:</span>
-                      <span>{formatPrice(refundPreview.originalAmount)}</span>
+                      <span>{formatPrice(refundAmounts.paid)}</span>
                     </div>
                     <div className="flex justify-between text-sm text-muted-foreground">
-                      <span>Gebühren:</span>
-                      <span>{formatPrice(refundPreview.fee)}</span>
+                      <span>{t('tickets.retainedFees', { defaultValue: 'Einbehaltene Gebühren' })}:</span>
+                      <span>{formatPrice(refundAmounts.retainedFees)}</span>
                     </div>
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">

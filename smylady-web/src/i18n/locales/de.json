@@ -607,6 +607,7 @@
     "cancelTitle": "Ticket stornieren",
     "confirmCancel": "Stornierung bestätigen",
     "contactHost": "Veranstalter kontaktieren",
+    "retainedFees": "Einbehaltene Gebühren",
     "creating": "Ticket wird erstellt...",
     "freeCreated": "Kostenloses Ticket erstellt!",
     "paymentInitFailed": "Zahlung konnte nicht initiiert werden",

@@ -4,7 +4,7 @@ import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { ticketsService } from '@/services/tickets'
+import { ticketsService, getRefundPreviewAmounts } from '@/services/tickets'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { formatPrice, cn, resolveImageUrl, getInitials, generateEventSlug, isEventOver, isMultiDayEvent } from '@/lib/utils'
@@ -71,6 +71,7 @@ export default function TicketDetail() {
     queryFn: () => ticketsService.getRefundPreview(ticketId!),
     enabled: !!ticketId && showCancelConfirm,
   })
+  const refundAmounts = refundPreview ? getRefundPreviewAmounts(refundPreview) : {}
 
   // Cancel ticket mutation
   const cancelMutation = useMutation({
@@ -778,11 +779,11 @@ export default function TicketDetail() {
                     </div>
                     <div className="flex justify-between text-sm text-muted-foreground">
                       <span>Bezahlt:</span>
-                      <span>{formatPrice(refundPreview.originalAmount)}</span>
+                      <span>{formatPrice(refundAmounts.paid)}</span>
                     </div>
                     <div className="flex justify-between text-sm text-muted-foreground">
-                      <span>Gebühren:</span>
-                      <span>{formatPrice(refundPreview.fee)}</span>
+                      <span>{t('tickets.retainedFees', { defaultValue: 'Einbehaltene Gebühren' })}:</span>
+                      <span>{formatPrice(refundAmounts.retainedFees)}</span>
                     </div>
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">
