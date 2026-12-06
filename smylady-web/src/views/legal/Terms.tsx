@@ -1,6 +1,7 @@
 'use client'
 
 import { ArrowLeft } from 'lucide-react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 
@@ -46,25 +47,26 @@ export default function Terms() {
             <section className="bg-card rounded-lg p-6 border">
               <h2 className="text-xl font-semibold mb-3">4. Costs &amp; Fees</h2>
               <p className="text-muted-foreground leading-relaxed mb-3">
-                The use of the "Share Your Party" app is generally free of charge. The platform itself does not charge any additional fees for creating events or purchasing tickets.
+                The use of the "Share Your Party" app is generally free of charge. Creating events is free of charge.
               </p>
               <p className="text-muted-foreground leading-relaxed mb-3">
                 Payments within the app are processed via the payment service provider Stripe.
               </p>
-              <p className="text-muted-foreground leading-relaxed mb-2">The following applies:</p>
+              <p className="text-muted-foreground leading-relaxed mb-2">The following applies to paid tickets:</p>
               <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
-                <li>No additional platform fees are charged to ticket buyers. The displayed ticket price corresponds to the total amount payable unless otherwise stated.</li>
-                <li>Organizers (ticket sellers) may incur fees from Stripe. These are deducted directly from earnings.</li>
+                <li>In addition to the ticket price, we charge ticket buyers a <strong>guest fee</strong>. The total amount payable, including the guest fee, is shown in the payment window before the purchase.</li>
+                <li>For each paid ticket sold, we charge the organiser an <strong>organiser fee</strong> as a percentage of the ticket price. It is deducted from the ticket proceeds.</li>
               </ul>
               <p className="text-muted-foreground leading-relaxed mt-3">
-                The amount of fees depends on Stripe's current terms and may vary depending on the payment method, country, and currency.
+                No fees apply to free tickets. The current fee rates are published under{' '}
+                <Link href="/en/pricing" className="text-primary hover:underline">Pricing</Link>.
               </p>
             </section>
 
             <section className="bg-card rounded-lg p-6 border">
               <h2 className="text-xl font-semibold mb-3">5. Payment Processing</h2>
               <p className="text-muted-foreground leading-relaxed">
-                Payments are processed via third-party providers (e.g. Stripe, PayPal). The terms and conditions of these providers also apply. Payment processing is secure and encrypted in accordance with applicable security standards.
+                Payments are processed via the payment service provider Stripe, using the payment methods shown in the payment window. The terms and conditions of Stripe also apply. Payment processing is secure and encrypted in accordance with applicable security standards.
               </p>
             </section>
 
@@ -157,18 +159,21 @@ export default function Terms() {
           </section>
           <section className="bg-card rounded-lg p-6 border">
             <h2 className="text-xl font-semibold mb-3">4. Kosten und Gebühren</h2>
-            <p className="text-muted-foreground leading-relaxed mb-3">Die Nutzung der App „Share Your Party" ist grundsätzlich kostenlos. Für das Erstellen von Events sowie den Kauf von Tickets erhebt die Plattform selbst keine zusätzlichen Gebühren.</p>
+            <p className="text-muted-foreground leading-relaxed mb-3">Die Nutzung der App „Share Your Party" ist grundsätzlich kostenlos. Das Erstellen von Events ist kostenlos.</p>
             <p className="text-muted-foreground leading-relaxed mb-3">Zahlungen innerhalb der App werden über den Zahlungsdienstleister Stripe abgewickelt.</p>
-            <p className="text-muted-foreground leading-relaxed mb-2">Dabei gilt:</p>
+            <p className="text-muted-foreground leading-relaxed mb-2">Für kostenpflichtige Tickets gilt:</p>
             <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
-              <li>Für Ticketkäufer entstehen keine zusätzlichen Gebühren durch die Plattform. Der angezeigte Ticketpreis entspricht dem zu zahlenden Gesamtbetrag, sofern nicht anders angegeben.</li>
-              <li>Für Veranstalter (Verkäufer von Tickets) können Gebühren des Zahlungsdienstleisters Stripe anfallen. Diese werden direkt von den Einnahmen abgezogen.</li>
+              <li>Zusätzlich zum Ticketpreis erheben wir vom Ticketkäufer eine <strong>Gästegebühr</strong>. Der zu zahlende Gesamtbetrag einschließlich Gästegebühr wird vor dem Kauf im Bezahlfenster angezeigt.</li>
+              <li>Für jedes verkaufte kostenpflichtige Ticket erheben wir vom Veranstalter eine <strong>Veranstaltergebühr</strong> in Prozent des Ticketpreises. Sie wird von den Ticketerlösen abgezogen.</li>
             </ul>
-            <p className="text-muted-foreground leading-relaxed mt-3">Die Höhe der Gebühren richtet sich nach den jeweils aktuellen Konditionen von Stripe und kann je nach Zahlungsmethode, Land und Währung variieren.</p>
+            <p className="text-muted-foreground leading-relaxed mt-3">
+              Für kostenlose Tickets fallen keine Gebühren an. Die aktuellen Gebührensätze stehen unter{' '}
+              <Link href="/pricing" className="text-primary hover:underline">Preise &amp; Konditionen</Link>.
+            </p>
           </section>
           <section className="bg-card rounded-lg p-6 border">
             <h2 className="text-xl font-semibold mb-3">5. Zahlungsabwicklung</h2>
-            <p className="text-muted-foreground leading-relaxed">Zahlungen erfolgen über Drittanbieter (z. B. Stripe, PayPal). Es gelten zusätzlich die AGB dieser Anbieter. Die Zahlungsabwicklung erfolgt sicher und verschlüsselt gemäß den geltenden Sicherheitsstandards.</p>
+            <p className="text-muted-foreground leading-relaxed">Zahlungen erfolgen über den Zahlungsdienstleister Stripe mit den im Bezahlfenster angezeigten Zahlungsarten. Es gelten zusätzlich die Bedingungen von Stripe. Die Zahlungsabwicklung erfolgt sicher und verschlüsselt gemäß den geltenden Sicherheitsstandards.</p>
           </section>
           <section className="bg-card rounded-lg p-6 border">
             <h2 className="text-xl font-semibold mb-3">6. Stornierung &amp; Rückerstattung</h2>
