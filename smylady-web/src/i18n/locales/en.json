@@ -1315,6 +1315,7 @@
     "cancelTitle": "Cancel ticket",
     "confirmCancel": "Confirm cancellation",
     "contactHost": "Contact host",
+    "retainedFees": "Retained fees",
     "creating": "Creating ticket...",
     "freeCreated": "Free ticket created!",
     "paymentInitFailed": "Payment could not be initiated",

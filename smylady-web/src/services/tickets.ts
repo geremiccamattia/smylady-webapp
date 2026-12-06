@@ -3,6 +3,44 @@
 import { apiClient } from './api'
 import { Ticket } from '@/types'
 
+/**
+ * Antwort von GET /tickets/:id/refund-preview, Feldnamen wie im Backend
+ * (TicketService.getRefundPreview). Beträge in Euro.
+ */
+export interface RefundPreview {
+  refundAmount: number
+  /** Bei Stripe belasteter Betrag; 0 bei kostenlosen Tickets. */
+  totalPaid: number
+  /** Laut Backend: totalPaid minus Event-Preis (nicht die einbehaltene Gebühr). */
+  fees: number
+  currency: string
+  ticketId?: string
+  eventName?: string
+  ticketPrice?: number
+  refundPolicy?: string
+  canCancel?: boolean
+}
+
+/**
+ * Werte für die Zeilen „Bezahlt“ und „Einbehaltene Gebühren“ im
+ * Storno-Dialog. Bei kostenlosem Ticket (totalPaid 0 oder fehlt) bleiben
+ * beide undefined, formatPrice zeigt dann wie bisher „Kostenlos“.
+ * Einbehalten ist, was von der Zahlung nicht erstattet wird, auf Cent
+ * gerundet.
+ */
+export function getRefundPreviewAmounts(preview: Pick<RefundPreview, 'totalPaid' | 'refundAmount'>): {
+  paid?: number
+  retainedFees?: number
+} {
+  const paid = Number(preview.totalPaid)
+  if (!Number.isFinite(paid) || paid <= 0) return {}
+  const refund = Number(preview.refundAmount) || 0
+  return {
+    paid,
+    retainedFees: Math.round(Math.max(0, paid - refund) * 100) / 100,
+  }
+}
+
 export const ticketsService = {
   // Get my tickets
   async getMyTickets(): Promise<Ticket[]> {
@@ -145,12 +183,7 @@ export const ticketsService = {
   },
 
   // Get refund preview - like mobile app
-  async getRefundPreview(ticketId: string): Promise<{
-    refundAmount: number
-    originalAmount: number
-    fee: number
-    currency: string
-  }> {
+  async getRefundPreview(ticketId: string): Promise<RefundPreview> {
     const response = await apiClient.get(`/tickets/${ticketId}/refund-preview`)
     return response.data.data
   },
