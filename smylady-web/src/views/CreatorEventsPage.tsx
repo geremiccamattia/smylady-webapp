@@ -440,7 +440,7 @@ export default function CreatorEventsPage({ cases = [] }: CreatorEventsPageProps
               <p className="text-muted-foreground text-sm">
                 {t('influencerEvents.successDesc', {
                   defaultValue:
-                    'Wir haben deine Anfrage erhalten und melden uns in Kürze bei dir.',
+                    'Danke für deine Anfrage! Wir haben sie erhalten und melden uns bei dir. Bei Fragen erreichst du uns unter office@shareyourparty.de.',
                 })}
               </p>
             </div>
