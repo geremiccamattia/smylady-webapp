@@ -2261,7 +2261,9 @@
     "nearYouShort": "deiner Nähe",
     "and": "&",
     "withAttendees": "mit Teilnehmern",
-    "yourVibes": "Deine Vibes"
+    "yourVibes": "Deine Vibes",
+    "brandBannerTitle": "Du planst ein Event?",
+    "brandBannerButton": "Creator buchen"
   },
   "raffle": {
     "badge": "Gewinnspiel",

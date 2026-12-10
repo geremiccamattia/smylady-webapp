@@ -2407,7 +2407,9 @@
     "nearYouShort": "your area",
     "and": "&",
     "withAttendees": "with attendees",
-    "yourVibes": "Your Vibes"
+    "yourVibes": "Your Vibes",
+    "brandBannerTitle": "Planning an event?",
+    "brandBannerButton": "Book creators"
   },
   "raffle": {
     "badge": "Raffle",
