@@ -980,6 +980,24 @@ function ExploreContent() {
             {t('explore.categoryLabel', { defaultValue: 'Was' })}
           </span>
           <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+          {/* Pop-up steht ganz vorne, vor Gratis; unten aus der Kategorienliste genommen. */}
+          {(() => {
+            const popupCat = EVENT_CATEGORIES.find(c => c.value === 'Popup')
+            if (!popupCat) return null
+            return (
+              <button
+                key="Popup"
+                onClick={() => setSelectedCategory(selectedCategory === 'Popup' ? 'all' : 'Popup')}
+                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
+                  selectedCategory === 'Popup'
+                    ? 'bg-primary text-white'
+                    : 'bg-muted hover:bg-muted/80 text-foreground'
+                }`}
+              >
+                {t('categories.Popup', { defaultValue: popupCat.label })}
+              </button>
+            )
+          })()}
           <button
             onClick={() => setPriceFilter(priceFilter === 'free' ? 'all' : 'free')}
             className={`flex-shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
@@ -1007,7 +1025,7 @@ function ExploreContent() {
           })()}
           {(() => {
             const priorityOrder = ['Music', 'Clubbing', 'Business']
-            const cats = EVENT_CATEGORIES.filter(c => c.value !== 'Other' && c.value !== 'Workshop')
+            const cats = EVENT_CATEGORIES.filter(c => c.value !== 'Other' && c.value !== 'Workshop' && c.value !== 'Popup')
             const sorted = [
               ...cats.filter(c => priorityOrder.includes(c.value))
                 .sort((a, b) => priorityOrder.indexOf(a.value) - priorityOrder.indexOf(b.value)),
