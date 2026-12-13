@@ -13,6 +13,7 @@ import { communityService } from '@/services/community'
 import CommunityCard from '@/components/community/CommunityCard'
 import { RaffleEventCard } from '@/components/RaffleEventCard'
 import { RafflePromoBanner } from '@/components/RafflePromoBanner'
+import BrandBookingBanner from '@/components/explore/BrandBookingBanner'
 import {
   getManualLocation,
   getManualLocations,
@@ -1067,6 +1068,9 @@ function ExploreContent() {
         </div>
 
       </div>
+
+      {/* Brand-Hinweis: unter den Filtern, über Top Pick, unabhängig vom Filter */}
+      <BrandBookingBanner />
 
       {/* Loading */}
       {(!locationLoaded || isLoading || (showTicketmaster && loadingTicketmaster)) ? (
