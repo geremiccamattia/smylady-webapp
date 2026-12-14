@@ -6,15 +6,12 @@ import { fetchCaseStudiesSafe } from '@/services/cases'
 export async function generateMetadata(): Promise<Metadata> {
   const url = 'https://shareyourparty.de/creator-events'
   return {
-    title: 'Creator-Marketing für Unternehmen — Share Your Party',
-    // "Influencer-Marketing" bleibt hier bewusst stehen: Das ist der eingeführte
-    // Suchbegriff, nach dem Unternehmen suchen. Die Marke heißt Creator Club, der
-    // Suchbegriff bleibt davon unberührt.
-    description: 'Finde passende Creators für deine Marke und starte deine nächste Influencer-Marketing-Kampagne mit Share Your Party.',
+    title: 'Share Your Party — Creator für dein Event. Report inklusive.',
+    description: 'Dein Event ist gut. Aber keiner sieht es. Share Your Party bringt Creator auf dein Event — Content, Gäste und danach ein Performance-Report. Für Marken und Agenturen in Wien.',
     alternates: localeAlternates('/creator-events', 'de'),
     openGraph: {
-      title: 'Creator-Marketing für Unternehmen — Share Your Party',
-      description: 'Wir verbinden deine Marke mit Creators, die deine Zielgruppe wirklich erreichen.',
+      title: 'Share Your Party — Creator für dein Event. Report inklusive.',
+      description: 'Dein Event ist gut. Aber keiner sieht es. Share Your Party bringt Creator auf dein Event — Content, Gäste und danach ein Performance-Report. Für Marken und Agenturen in Wien.',
       url,
       type: 'website',
     },
