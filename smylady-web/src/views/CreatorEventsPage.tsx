@@ -6,8 +6,6 @@ import Link from 'next/link'
 import { Trans, useTranslation } from 'react-i18next'
 import { ArrowRight, Check, Euro, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import CaseStudiesSection from '@/components/creator-events/CaseStudiesSection'
-import type { CaseStudy } from '@/services/cases'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -136,16 +134,7 @@ function CheckIcon({ className }: { className?: string }) {
   return <Check aria-hidden="true" className={cn('h-[18px] w-[18px] shrink-0', className)} strokeWidth={2.6} />
 }
 
-interface CreatorEventsPageProps {
-  /**
-   * Case Studies aus WordPress. Kommen aus der server-seitigen page.tsx —
-   * diese Komponente ist 'use client' und darf nicht selbst am CMS hängen.
-   * Standard ist ein leeres Array, dann entfällt der Abschnitt.
-   */
-  cases?: CaseStudy[]
-}
-
-export default function CreatorEventsPage({ cases = [] }: CreatorEventsPageProps) {
+export default function CreatorEventsPage() {
   const { t, i18n } = useTranslation()
   const { toast } = useToast()
   const localePath = useLocalePath()
@@ -478,9 +467,6 @@ export default function CreatorEventsPage({ cases = [] }: CreatorEventsPageProps
           </div>
         </div>
       </section>
-
-      {/* Case Studies aus WordPress — rendert sich selbst weg, wenn nichts ankommt */}
-      <CaseStudiesSection cases={cases} />
 
       {/* 4 · Report */}
       <section id="report" className="mt-20 grid items-center gap-12 px-2 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
