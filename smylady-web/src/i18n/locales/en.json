@@ -856,6 +856,8 @@
     "profileExists": "Your brand profile already exists.",
     "sessionExpired": "Your session has expired. Please sign in again – your entries are kept.",
     "rateLimited": "Too many attempts, please wait a moment.",
+    "businessConfirmRequired": "Please confirm that you are registering the brand in the course of your business activity.",
+    "businessConfirmOutdated": "Please reload the page and confirm again.",
     "invalidContactEmail": "Please enter a valid email address for the contact person.",
     "profileFailed": "Brand profile could not be created"
   },

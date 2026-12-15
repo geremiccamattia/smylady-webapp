@@ -19,6 +19,8 @@ import { useLocalePath } from '@/hooks/useLocalePath'
 import { apiClient } from '@/services/api'
 import { authService } from '@/services/auth'
 import { getFingerprint } from '@/hooks/useFingerprint'
+import type { CreateBrandProfilePayload } from '@/services/brand'
+import { brandBusinessConfirmationText } from '@/lib/brandRegistration'
 
 /*
  * Registrierung für Marken.
@@ -64,7 +66,7 @@ function optional(value: string): string | undefined {
 export default function BrandRegister() {
   const router = useRouter()
   const { toast } = useToast()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const localePath = useLocalePath()
   const { login, isAuthenticated, isLoading: authLoading } = useAuth()
   const queryClient = useQueryClient()
@@ -120,6 +122,10 @@ export default function BrandRegister() {
   const [tiktok, setTiktok] = useState('')
   const [otherSocial, setOtherSocial] = useState('')
   const [showSocial, setShowSocial] = useState(false)
+  // Unternehmer-Bestätigung: Pflicht-Haken, Fehler des Backends direkt darunter.
+  const [businessConfirmed, setBusinessConfirmed] = useState(false)
+  const [businessConfirmationError, setBusinessConfirmationError] = useState('')
+  const businessConfirmationText = brandBusinessConfirmationText(i18n.language)
 
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -281,26 +287,63 @@ export default function BrandRegister() {
     }
     const hasSocialLinks = Object.values(socialLinks).some(value => value !== undefined)
 
+    // Der Knopf ist ohne Haken gesperrt; die Prüfung hier fängt Enter im Formular ab.
+    if (!businessConfirmed) {
+      setBusinessConfirmationError(
+        t('brandRegister.businessConfirmRequired', {
+          defaultValue: 'Bitte bestätige, dass du die Marke im Rahmen deiner unternehmerischen Tätigkeit registrierst.',
+        }),
+      )
+      return
+    }
+    setBusinessConfirmationError('')
+
+    const payload: CreateBrandProfilePayload = {
+      companyName: companyName.trim(),
+      contactPerson: {
+        name: contactName.trim(),
+        email: contactEmail.trim(),
+        position: optional(contactPosition),
+      },
+      industry,
+      description: optional(description),
+      logoUrl: optional(logoUrl),
+      website: optional(website),
+      socialLinks: hasSocialLinks ? socialLinks : undefined,
+      // Genau der Wortlaut neben dem Haken, in der Sprache der Seite.
+      businessConfirmation: { accepted: true, text: businessConfirmationText },
+    }
+
     setIsSubmitting(true)
     try {
-      await apiClient.post('/brands/me', {
-        companyName: companyName.trim(),
-        contactPerson: {
-          name: contactName.trim(),
-          email: contactEmail.trim(),
-          position: optional(contactPosition),
-        },
-        industry,
-        description: optional(description),
-        logoUrl: optional(logoUrl),
-        website: optional(website),
-        socialLinks: hasSocialLinks ? socialLinks : undefined,
-      })
+      await apiClient.post('/brands/me', payload)
       // Die Anfrage von oben hat „kein Profil" gecacht; das stimmt jetzt nicht mehr.
       await queryClient.invalidateQueries({ queryKey: BRAND_PROFILE_QUERY_KEY })
       setStep('done')
     } catch (error: any) {
       const status = error?.response?.status
+      const code = error?.response?.data?.code
+
+      // Unternehmer-Bestätigung: Meldung direkt am Haken statt als Toast.
+      if (status === 400 && code === 'BRAND_BUSINESS_CONFIRMATION_REQUIRED') {
+        setBusinessConfirmed(false)
+        setBusinessConfirmationError(
+          t('brandRegister.businessConfirmRequired', {
+            defaultValue: 'Bitte bestätige, dass du die Marke im Rahmen deiner unternehmerischen Tätigkeit registrierst.',
+          }),
+        )
+        return
+      }
+      // Der Wortlaut hat sich geändert (neue Fassung im Backend): neu laden, neu bestätigen.
+      if (status === 400 && code === 'BRAND_BUSINESS_CONFIRMATION_UNKNOWN_TEXT') {
+        setBusinessConfirmed(false)
+        setBusinessConfirmationError(
+          t('brandRegister.businessConfirmOutdated', {
+            defaultValue: 'Bitte lade die Seite neu und bestätige erneut.',
+          }),
+        )
+        return
+      }
 
       /*
        * 409 ist kein Fehler, sondern der Normalfall beim zweiten Anlauf: Das
@@ -779,7 +822,43 @@ export default function BrandRegister() {
                 )}
               </div>
 
-              <Button type="submit" variant="gradient" className="w-full" loading={isSubmitting}>
+              {/*
+                * Unternehmer-Bestätigung (POST /brands/me, businessConfirmation).
+                * Der Wortlaut kommt aus lib/brandRegistration.ts, nicht aus den
+                * Locale-Dateien: Das Backend nimmt nur genau diesen Text an.
+                */}
+              <div className="space-y-1">
+                <div className="flex items-start gap-2">
+                  <input
+                    id="businessConfirmation"
+                    type="checkbox"
+                    checked={businessConfirmed}
+                    onChange={e => {
+                      setBusinessConfirmed(e.target.checked)
+                      if (e.target.checked) setBusinessConfirmationError('')
+                    }}
+                    aria-invalid={businessConfirmationError ? true : undefined}
+                    aria-describedby={businessConfirmationError ? 'businessConfirmationError' : undefined}
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                  />
+                  <Label htmlFor="businessConfirmation" className="text-sm font-normal leading-snug">
+                    {businessConfirmationText}
+                  </Label>
+                </div>
+                {businessConfirmationError && (
+                  <p id="businessConfirmationError" role="alert" className="text-sm text-destructive">
+                    {businessConfirmationError}
+                  </p>
+                )}
+              </div>
+
+              <Button
+                type="submit"
+                variant="gradient"
+                className="w-full"
+                loading={isSubmitting}
+                disabled={!businessConfirmed}
+              >
                 {t('brandRegister.submitProfile', { defaultValue: 'Markenprofil anlegen' })}
               </Button>
             </form>

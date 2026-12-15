@@ -126,6 +126,25 @@ export interface UpdateBrandProfilePayload {
 }
 
 /**
+ * Was POST /brands/me (Markenregistrierung) entgegennimmt.
+ *
+ * businessConfirmation: Die Marke bestätigt, im Rahmen ihrer
+ * unternehmerischen Tätigkeit zu handeln. `text` ist genau der Wortlaut neben
+ * dem Haken (lib/brandRegistration.ts). Fehler: 400 mit code
+ * BRAND_BUSINESS_CONFIRMATION_REQUIRED bzw. BRAND_BUSINESS_CONFIRMATION_UNKNOWN_TEXT.
+ */
+export interface CreateBrandProfilePayload {
+  companyName: string
+  contactPerson: { name: string; email: string; position?: string }
+  industry: string
+  description?: string
+  logoUrl?: string
+  website?: string
+  socialLinks?: { instagram?: string; tiktok?: string; other?: string }
+  businessConfirmation: { accepted: true; text: string }
+}
+
+/**
  * Der Ablauf eines Auftrags:
  *   draft → submitted → in_review → creators_proposed (wir schlagen Creator
  *   vor, die Brand nimmt jeden an oder lehnt ihn ab) → creators_requested

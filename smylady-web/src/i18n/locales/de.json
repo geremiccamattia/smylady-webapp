@@ -869,6 +869,8 @@
     "profileExists": "Dein Markenprofil besteht bereits.",
     "sessionExpired": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an – deine Eingaben bleiben erhalten.",
     "rateLimited": "Zu viele Versuche, bitte kurz warten.",
+    "businessConfirmRequired": "Bitte bestätige, dass du die Marke im Rahmen deiner unternehmerischen Tätigkeit registrierst.",
+    "businessConfirmOutdated": "Bitte lade die Seite neu und bestätige erneut.",
     "invalidContactEmail": "Bitte gib eine gültige E-Mail-Adresse für die Ansprechperson an.",
     "profileFailed": "Markenprofil konnte nicht angelegt werden"
   },
