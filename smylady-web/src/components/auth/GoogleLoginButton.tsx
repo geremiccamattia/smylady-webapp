@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useCallback, useState } from 'react'
+import { useEffect, useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
@@ -46,6 +46,63 @@ declare global {
   }
 }
 
+type GoogleCredentialHandler = (response: { credential: string }) => void
+
+/*
+ * Google Identity Services gibt es pro Seitenaufruf nur einmal: Das Skript
+ * wird einmal geladen und google.accounts.id.initialize einmal aufgerufen.
+ * Vorher lud jede Instanz das Skript bei jedem Rendern der Seite neu und rief
+ * initialize erneut auf („initialize() is called multiple times").
+ *
+ * Der Rückruf an Google bleibt deshalb fest und reicht an den Handler der
+ * gerade eingehängten Instanz weiter (activeCredentialHandler).
+ */
+const GSI_SCRIPT_SRC = 'https://accounts.google.com/gsi/client'
+
+let gsiScriptPromise: Promise<void> | null = null
+let gsiInitialized = false
+let activeCredentialHandler: GoogleCredentialHandler | null = null
+
+/** Lädt das GSI-Skript höchstens einmal; ein vorhandener Tag wird wiederverwendet. */
+function loadGoogleIdentityScript(): Promise<void> {
+  if (window.google?.accounts?.id) return Promise.resolve()
+  if (gsiScriptPromise) return gsiScriptPromise
+
+  gsiScriptPromise = new Promise<void>((resolve, reject) => {
+    let script = document.querySelector<HTMLScriptElement>(`script[src="${GSI_SCRIPT_SRC}"]`)
+    if (!script) {
+      script = document.createElement('script')
+      script.src = GSI_SCRIPT_SRC
+      script.async = true
+      script.defer = true
+      document.body.appendChild(script)
+    }
+    const failedScript = script
+    script.addEventListener('load', () => resolve(), { once: true })
+    script.addEventListener(
+      'error',
+      () => {
+        // Beim nächsten Einhängen einen neuen Versuch erlauben.
+        failedScript.remove()
+        gsiScriptPromise = null
+        reject(new Error('Google Identity Services konnte nicht geladen werden'))
+      },
+      { once: true },
+    )
+  })
+  return gsiScriptPromise
+}
+
+/** initialize höchstens einmal pro Seitenaufruf, mit fester Weiterleitung. */
+function initializeGoogleIdentityOnce(): void {
+  if (gsiInitialized || !window.google) return
+  window.google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: (response) => activeCredentialHandler?.(response),
+  })
+  gsiInitialized = true
+}
+
 export function GoogleLoginButton({ onSuccess, className }: GoogleLoginButtonProps) {
   const { t } = useTranslation()
   const { toast } = useToast()
@@ -53,6 +110,9 @@ export function GoogleLoginButton({ onSuccess, className }: GoogleLoginButtonPro
   const queryClient = useQueryClient()
   const [isLoading, setIsLoading] = useState(false)
   const [isGoogleLoaded, setIsGoogleLoaded] = useState(false)
+  // Callback-Ref: Wird der Container nach isLoading neu eingehängt, ist das ein
+  // neues Element, und der Button wird darin erneut gerendert.
+  const [buttonContainer, setButtonContainer] = useState<HTMLDivElement | null>(null)
 
   const handleGoogleResponse = useCallback(
     async (response: { credential: string }) => {
@@ -84,6 +144,13 @@ export function GoogleLoginButton({ onSuccess, className }: GoogleLoginButtonPro
     [login, toast, onSuccess, queryClient]
   )
 
+  // Zeigt immer auf den aktuellen Handler; dessen Identität spielt damit keine Rolle mehr.
+  const handlerRef = useRef(handleGoogleResponse)
+  useEffect(() => {
+    handlerRef.current = handleGoogleResponse
+  }, [handleGoogleResponse])
+
+  // Laden und Initialisieren: nur beim Einhängen.
   useEffect(() => {
     // Don't initialize if no client ID
     if (!GOOGLE_CLIENT_ID) {
@@ -91,47 +158,44 @@ export function GoogleLoginButton({ onSuccess, className }: GoogleLoginButtonPro
       return
     }
 
-    // Load Google Identity Services script
-    const script = document.createElement('script')
-    script.src = 'https://accounts.google.com/gsi/client'
-    script.async = true
-    script.defer = true
-    script.onload = () => {
-      if (window.google) {
-        window.google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          callback: handleGoogleResponse,
-        })
-        setIsGoogleLoaded(true)
-      }
+    let unmounted = false
+    const forward: GoogleCredentialHandler = (response) => {
+      void handlerRef.current(response)
     }
-    document.body.appendChild(script)
+    activeCredentialHandler = forward
+
+    loadGoogleIdentityScript()
+      .then(() => {
+        if (unmounted) return
+        initializeGoogleIdentityOnce()
+        if (window.google) setIsGoogleLoaded(true)
+      })
+      .catch((error: unknown) => {
+        if (!unmounted) console.error('Google login script error:', error)
+      })
 
     return () => {
-      // Cleanup
-      const existingScript = document.querySelector('script[src="https://accounts.google.com/gsi/client"]')
-      if (existingScript) {
-        existingScript.remove()
-      }
+      unmounted = true
+      // Nur leeren, wenn inzwischen keine andere Instanz übernommen hat.
+      if (activeCredentialHandler === forward) activeCredentialHandler = null
     }
-  }, [handleGoogleResponse])
+  }, [])
 
+  // Button rendern, sobald das Skript da ist und der Container im DOM steht —
+  // auch erneut, wenn der Container nach isLoading neu eingehängt wurde.
   useEffect(() => {
-    // Render Google button when loaded
-    if (isGoogleLoaded && window.google) {
-      const buttonContainer = document.getElementById('google-signin-button')
-      if (buttonContainer) {
-        window.google.accounts.id.renderButton(buttonContainer, {
-          theme: 'outline',
-          size: 'large',
-          type: 'standard',
-          text: 'continue_with',
-          shape: 'rectangular',
-          width: buttonContainer.offsetWidth,
-        })
-      }
-    }
-  }, [isGoogleLoaded])
+    if (!isGoogleLoaded || !buttonContainer || !window.google) return
+    // Vorher leeren, damit nie zwei Buttons entstehen.
+    buttonContainer.replaceChildren()
+    window.google.accounts.id.renderButton(buttonContainer, {
+      theme: 'outline',
+      size: 'large',
+      type: 'standard',
+      text: 'continue_with',
+      shape: 'rectangular',
+      width: buttonContainer.offsetWidth,
+    })
+  }, [isGoogleLoaded, buttonContainer])
 
   // If no Google Client ID is configured, show disabled button
   if (!GOOGLE_CLIENT_ID) {
@@ -172,7 +236,7 @@ export function GoogleLoginButton({ onSuccess, className }: GoogleLoginButtonPro
   return (
     <div className={className}>
       {/* Hidden container for Google's rendered button */}
-      <div id="google-signin-button" className="w-full flex justify-center" />
+      <div ref={setButtonContainer} id="google-signin-button" className="w-full flex justify-center" />
 
       {/* Fallback button while Google loads */}
       {!isGoogleLoaded && (
