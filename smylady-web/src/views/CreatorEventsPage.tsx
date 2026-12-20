@@ -697,15 +697,6 @@ export default function CreatorEventsPage() {
                 </li>
               ))}
             </ol>
-            <p className="mt-8 text-pink-50">
-              {lt('inquiry.browsePrefix')}{' '}
-              <Link
-                href={localePath('/')}
-                className="inline-flex min-h-11 items-center font-bold text-white underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                {lt('inquiry.browseLink')}
-              </Link>
-            </p>
           </div>
 
           <div className="rounded-[26px] bg-white p-6 text-slate-950 shadow-[0_34px_80px_rgba(90,10,40,0.35)] md:p-9">
