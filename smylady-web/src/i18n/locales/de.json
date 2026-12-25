@@ -1986,6 +1986,13 @@
     "pay": "Jetzt bezahlen",
     "secureNote": "Deine Zahlung wird sicher über Stripe verarbeitet"
   },
+  "brandCheckoutReturn": {
+    "successTitle": "Danke!",
+    "successText": "Wir haben deine Zahlung erhalten bzw. verarbeiten sie gerade. Du kannst dieses Fenster schließen und zur App zurückkehren, dort siehst du den aktuellen Stand.",
+    "cancelledTitle": "Zahlung abgebrochen",
+    "cancelledText": "Die Zahlung wurde abgebrochen. Es wurde nichts abgebucht. Du kannst dieses Fenster schließen und in der App erneut bezahlen.",
+    "neutralText": "Du kannst dieses Fenster schließen."
+  },
   "paymentComplete": {
     "processing": "Zahlung wird bearbeitet.",
     "headingFree": "Du bist dabei!",

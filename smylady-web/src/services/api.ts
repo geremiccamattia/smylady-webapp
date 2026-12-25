@@ -66,6 +66,9 @@ const PUBLIC_PATHS = [
   // Die Vorschau einer Brand-Einladung braucht keinen Login. Nur dieser
   // Pfad: /brand und /brand/team bleiben geschützt.
   '/brand/invite',
+  // Rückkehr aus dem Stripe Checkout, wenn die App einen Brand-Auftrag
+  // bezahlt (In-App-Browser, meist ohne Login). Ebenfalls nur dieser Pfad.
+  '/brand/checkout-return',
   // Die Seite nach dem Scan des QR-Codes am Event (Rabattcode) — ohne
   // Login. Mit Schrägstrich, damit nur /qr/<token> matcht. Sonst wirft
   // ein abgelaufener Token im localStorage den Gast vom Rabattcode auf /login.

@@ -2051,6 +2051,13 @@
     "pay": "Pay now",
     "secureNote": "Your payment is processed securely via Stripe"
   },
+  "brandCheckoutReturn": {
+    "successTitle": "Thank you!",
+    "successText": "We have received your payment or are processing it right now. You can close this window and return to the app, where you will see the current status.",
+    "cancelledTitle": "Payment cancelled",
+    "cancelledText": "The payment was cancelled. Nothing has been charged. You can close this window and pay again in the app.",
+    "neutralText": "You can close this window."
+  },
   "paymentComplete": {
     "processing": "Your payment is being processed.",
     "headingDoor": "You're in!",
