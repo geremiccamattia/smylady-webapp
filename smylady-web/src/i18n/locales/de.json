@@ -3204,6 +3204,7 @@
     "downloadFailed": "Das PDF lässt sich gerade nicht öffnen. Bitte versuche es noch einmal.",
     "kindInvoice": "Rechnung",
     "kindCorrection": "Rechnungskorrektur",
+    "kindCancellationCompensation": "Ausfallentschädigung",
     "kindPayoutStatement": "Auszahlungsbeleg",
     "correctionBadge": "Korrektur",
     "issuedAt": "vom {{date}}",

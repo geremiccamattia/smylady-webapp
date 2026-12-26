@@ -49,7 +49,15 @@ export interface CreatorBillingState {
   missing: string[]
 }
 
-export type BillingDocumentKind = 'brand_invoice' | 'brand_invoice_correction' | 'creator_credit_note'
+/**
+ * 'brand_cancellation_compensation': Ausfallentschädigung an die Brand
+ * (Nummer 'AE-…', ohne USt) — keine Rechnung und keine Korrektur.
+ */
+export type BillingDocumentKind =
+  | 'brand_invoice'
+  | 'brand_invoice_correction'
+  | 'brand_cancellation_compensation'
+  | 'creator_credit_note'
 export type BillingDocumentStatus = 'issued' | 'pending_billing_data'
 
 export interface BillingDocumentSummary {
@@ -57,7 +65,7 @@ export interface BillingDocumentSummary {
   kind: BillingDocumentKind
   /** 'pending_billing_data' nur bei Auszahlungsbelegen. */
   status: BillingDocumentStatus
-  /** 'RE-…', 'RK-…', 'AB-…'; null, solange der Auszahlungsbeleg wartet. */
+  /** 'RE-…', 'RK-…', 'AE-…', 'AB-…'; null, solange der Auszahlungsbeleg wartet. */
   number: string | null
   issuedAt: string | null
   orderId: string
@@ -134,7 +142,12 @@ function mapBillingState(raw: any): CreatorBillingState {
   }
 }
 
-const DOCUMENT_KINDS: readonly string[] = ['brand_invoice', 'brand_invoice_correction', 'creator_credit_note']
+const DOCUMENT_KINDS: readonly string[] = [
+  'brand_invoice',
+  'brand_invoice_correction',
+  'brand_cancellation_compensation',
+  'creator_credit_note',
+]
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function mapBillingDocument(raw: any): BillingDocumentSummary {

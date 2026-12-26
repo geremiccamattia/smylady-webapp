@@ -71,6 +71,8 @@ function useDocumentKindLabel(): (doc: BillingDocumentSummary) => string {
     switch (doc.kind) {
       case 'brand_invoice_correction':
         return t('billing.kindCorrection', { defaultValue: 'Rechnungskorrektur' })
+      case 'brand_cancellation_compensation':
+        return t('billing.kindCancellationCompensation', { defaultValue: 'Ausfallentschädigung' })
       case 'creator_credit_note':
         return t('billing.kindPayoutStatement', { defaultValue: 'Auszahlungsbeleg' })
       case 'brand_invoice':
@@ -118,8 +120,9 @@ function DocumentRow({
               {t('billing.refersTo', { number: doc.refersToNumber, defaultValue: 'zu Rechnung {{number}}' })}
             </span>
           )}
-          {/* Auszahlungsbelege kennen keine Umsatzsteuer: dort nur der Betrag. */}
-          {doc.kind === 'creator_credit_note' ? null : doc.vatRate > 0 ? (
+          {/* Auszahlungsbelege kennen keine Umsatzsteuer: dort nur der Betrag.
+              Die Ausfallentschädigung ist immer ohne USt. */}
+          {doc.kind === 'creator_credit_note' ? null : doc.vatRate > 0 && doc.kind !== 'brand_cancellation_compensation' ? (
             <span>
               {t('billing.vatIncluded', {
                 rate: doc.vatRate,
@@ -250,7 +253,13 @@ export function BrandInvoiceSection({
   if (!enabled) return null
 
   const docs = (query.data ?? [])
-    .filter((doc) => doc.status === 'issued' && (doc.kind === 'brand_invoice' || doc.kind === 'brand_invoice_correction'))
+    .filter(
+      (doc) =>
+        doc.status === 'issued' &&
+        (doc.kind === 'brand_invoice' ||
+          doc.kind === 'brand_invoice_correction' ||
+          doc.kind === 'brand_cancellation_compensation'),
+    )
     .sort(byIssuedDesc)
   const showFallback = docs.length === 0 && !query.isLoading && Boolean(fallback)
   if (docs.length === 0 && !showFallback) return null

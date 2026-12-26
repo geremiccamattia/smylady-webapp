@@ -3382,6 +3382,7 @@
     "downloadFailed": "The PDF can't be opened right now. Please try again.",
     "kindInvoice": "Invoice",
     "kindCorrection": "Corrected invoice",
+    "kindCancellationCompensation": "Cancellation fee",
     "kindPayoutStatement": "Payout statement",
     "correctionBadge": "Correction",
     "issuedAt": "dated {{date}}",
