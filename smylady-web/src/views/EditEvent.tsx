@@ -566,6 +566,31 @@ export default function EditEvent() {
     setExistingImages(existingImages.filter((_, i) => i !== index))
   }
 
+  /*
+   * Gesamtzahl bei Kategorien: Haben alle eine Menge, gilt deren Summe (das
+   * Backend rechnet sie ebenso). Sonst teilen sich die Kategorien ohne Menge
+   * die Gesamtzahl aus dem Formular — sie ist dann Pflicht und muss die
+   * Mengen der Kategorien mit Menge abdecken.
+   */
+  const tiersWithQuantity = ticketTiers.filter(t => t.quantity !== '')
+  const allTiersHaveQuantity = ticketTiers.length > 0 && tiersWithQuantity.length === ticketTiers.length
+  const tierQuantitySum = tiersWithQuantity.reduce((sum, t) => sum + (parseInt(t.quantity) || 0), 0)
+
+  const tierTotalTicketsError = (): string | null => {
+    if (!useTiers || allTiersHaveQuantity) return null
+    const total = Number(formData.totalTickets)
+    if (!formData.totalTickets || !Number.isInteger(total) || total < 1) {
+      return t('createEvent.enterGuestCount')
+    }
+    if (tiersWithQuantity.length > 0 && total < tierQuantitySum) {
+      return t('createEvent.totalTicketsBelowTierSum', {
+        sum: tierQuantitySum,
+        defaultValue: 'Die Gesamtzahl muss mindestens so groß sein wie die Summe der Mengen der einzelnen Kategorien ({{sum}}).',
+      })
+    }
+    return null
+  }
+
   const hasPaidTickets = () => {
     if (payAtDoor) return false
     if (useTiers) return ticketTiers.some(t => parseFloat(t.price) > 0)
@@ -829,6 +854,12 @@ export default function EditEvent() {
         ...(t.quantity ? { quantity: parseInt(t.quantity) } : {}),
       }))
       eventFormData.append('ticketTiers', JSON.stringify(tiersPayload))
+      // Alle Kategorien mit Menge: deren Summe. Sonst die Gesamtzahl aus dem
+      // Formular, die sich die Kategorien ohne Menge teilen.
+      const tierTotal = validTiers.every(t => t.quantity !== '')
+        ? validTiers.reduce((sum, t) => sum + (parseInt(t.quantity) || 0), 0)
+        : parseInt(totalTickets) || 0
+      eventFormData.append('totalTickets', String(tierTotal))
     } else {
       eventFormData.append('price', String(parseFloat(price) || 0))
       eventFormData.append('totalTickets', String(parseInt(totalTickets) || 0))
@@ -958,6 +989,12 @@ export default function EditEvent() {
 
     if (useTiers && ticketTiers.filter(t => t.name && t.price !== '').length === 0) {
       toast({ variant: 'destructive', title: 'Fehler', description: 'Bitte mindestens einen Tickettyp mit Name und Preis anlegen.' })
+      return
+    }
+
+    const totalError = tierTotalTicketsError()
+    if (totalError) {
+      toast({ variant: 'destructive', title: t('common.error'), description: totalError })
       return
     }
 
@@ -1602,6 +1639,29 @@ export default function EditEvent() {
                     </div>
                   )
                 })()}
+                {!allTiersHaveQuantity && (
+                  <div className="space-y-2">
+                    <Label htmlFor="tierTotalTickets">
+                      {t('createEvent.totalTicketsLabel', { defaultValue: 'Gesamtzahl der Tickets (Obergrenze für das ganze Event)' })} *
+                    </Label>
+                    <Input
+                      id="tierTotalTickets"
+                      type="number"
+                      min="1"
+                      step="1"
+                      value={formData.totalTickets}
+                      onChange={(e) => setFormData({ ...formData, totalTickets: e.target.value })}
+                      placeholder={t('editEvent.maxParticipants')}
+                      required
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      {t('createEvent.totalTicketsSharedHint', {
+                        defaultValue:
+                          'Kategorien ohne eigene Menge teilen sich diese Gesamtzahl. Kategorien mit Menge sind zusätzlich auf ihre Menge begrenzt.',
+                      })}
+                    </p>
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={addTier}

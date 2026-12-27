@@ -396,8 +396,10 @@ export function buildEventJsonLd(
    * performer bleibt bewusst leer: Es gibt kein Feld dafür. Den Künstler aus
    * dem Titel zu schneiden ("LIVE: Wegz") wäre geraten, nicht belegt.
    *
-   * maximumAttendeeCapacity ebenso: totalTickets steht bei Events mit Tiers
-   * regelmäßig auf dem Default 1, während mehrere Tiers verkauft werden.
+   * maximumAttendeeCapacity ebenso: Ältere Events mit Tiers, bei denen nicht
+   * jedes Tier eine Menge hat, tragen totalTickets noch als festen Wert 1 aus
+   * dem früheren Formular, obwohl mehrere Tiers verkauft werden. Neue und
+   * bearbeitete Events senden die echte Gesamtzahl.
    */
 
   return schema
