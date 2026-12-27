@@ -401,6 +401,62 @@ function CreateEventContent() {
       ? buildSchedule([formData.eventDate], {}, dailyHoursDefaults, { includeUntouched: !!slotDuration })
       : []
 
+  /*
+   * Gesamtzahl bei Kategorien: Haben alle eine Menge, gilt deren Summe (das
+   * Backend rechnet sie ebenso). Sonst teilen sich die Kategorien ohne Menge
+   * die Gesamtzahl aus dem Formular — sie ist dann Pflicht und muss die
+   * Mengen der Kategorien mit Menge abdecken.
+   */
+  const tiersWithQuantity = ticketTiers.filter(t => t.quantity !== '')
+  const allTiersHaveQuantity = ticketTiers.length > 0 && tiersWithQuantity.length === ticketTiers.length
+  const tierQuantitySum = tiersWithQuantity.reduce((sum, t) => sum + (parseInt(t.quantity) || 0), 0)
+  const needsTotalTickets = !useTiers || !allTiersHaveQuantity
+
+  const totalTicketsError = (): string | null => {
+    if (!useTiers) {
+      return formData.totalTickets ? null : t('createEvent.enterGuestCount')
+    }
+    if (!needsTotalTickets) return null
+    const total = Number(formData.totalTickets)
+    if (!formData.totalTickets || !Number.isInteger(total) || total < 1) {
+      return t('createEvent.enterGuestCount')
+    }
+    if (tiersWithQuantity.length > 0 && total < tierQuantitySum) {
+      return t('createEvent.totalTicketsBelowTierSum', {
+        sum: tierQuantitySum,
+        defaultValue: 'Die Gesamtzahl muss mindestens so groß sein wie die Summe der Mengen der einzelnen Kategorien ({{sum}}).',
+      })
+    }
+    return null
+  }
+
+  const renderTierTotalTickets = () => {
+    if (allTiersHaveQuantity) return null
+    return (
+      <div className="space-y-2">
+        <Label htmlFor="tierTotalTickets">
+          {t('createEvent.totalTicketsLabel', { defaultValue: 'Gesamtzahl der Tickets (Obergrenze für das ganze Event)' })} *
+        </Label>
+        <Input
+          id="tierTotalTickets"
+          type="number"
+          min="1"
+          step="1"
+          value={formData.totalTickets}
+          onChange={(e) => setFormData({ ...formData, totalTickets: e.target.value })}
+          placeholder={t('createEvent.enterGuestCount')}
+          required
+        />
+        <p className="text-xs text-muted-foreground">
+          {t('createEvent.totalTicketsSharedHint', {
+            defaultValue:
+              'Kategorien ohne eigene Menge teilen sich diese Gesamtzahl. Kategorien mit Menge sind zusätzlich auf ihre Menge begrenzt.',
+          })}
+        </p>
+      </div>
+    )
+  }
+
   const validateStep1 = () => {
     if (!formData.eventDate) {
       toast({ variant: 'destructive', title: t('common.error'), description: t('createEvent.selectDate') })
@@ -414,8 +470,9 @@ function CreateEventContent() {
       toast({ variant: 'destructive', title: t('common.error'), description: t('createEvent.enterLocation') })
       return false
     }
-    if (!useTiers && !formData.totalTickets) {
-      toast({ variant: 'destructive', title: t('common.error'), description: t('createEvent.enterGuestCount') })
+    const step1TotalError = totalTicketsError()
+    if (step1TotalError) {
+      toast({ variant: 'destructive', title: t('common.error'), description: step1TotalError })
       return false
     }
     if (!formData.partyType) {
@@ -461,6 +518,12 @@ function CreateEventContent() {
         title: t('common.error'),
         description: t('createEvent.rafflePrize', { defaultValue: 'Was gibt es zu gewinnen?' }),
       })
+      return false
+    }
+    // Die Kategorien entstehen erst in diesem Schritt — Gesamtzahl hier erneut prüfen.
+    const step2TotalError = totalTicketsError()
+    if (step2TotalError) {
+      toast({ variant: 'destructive', title: t('common.error'), description: step2TotalError })
       return false
     }
     const stripeReady = connectedAccount && connectedAccount.accountStatus === 'active'
@@ -653,7 +716,12 @@ function CreateEventContent() {
         }))
         eventFormData.append('ticketTiers', JSON.stringify(tiersPayload))
         eventFormData.append('price', '0')        // backend will override with min tier price
-        eventFormData.append('totalTickets', '1') // backend will override with sum of quantities
+        // Alle Kategorien mit Menge: deren Summe. Sonst die Gesamtzahl aus dem
+        // Formular, die sich die Kategorien ohne Menge teilen.
+        const tierTotal = validTiers.every(t => t.quantity !== '')
+          ? validTiers.reduce((sum, t) => sum + (parseInt(t.quantity) || 0), 0)
+          : parseInt(formData.totalTickets) || 0
+        eventFormData.append('totalTickets', String(tierTotal))
       } else {
         if (isRaffle) {
           eventFormData.append('price', '0') // Immer kostenlos
@@ -1121,11 +1189,16 @@ function CreateEventContent() {
             </Card>
 
             {/* Number of Guests (matching mobile) */}
-            {!useTiers && (
+            {needsTotalTickets && (
               <Card>
                 <CardContent className="pt-6">
                   <div className="space-y-2">
-                    <Label htmlFor="totalTickets">{t('createEvent.guestsLabel')} *</Label>
+                    <Label htmlFor="totalTickets">
+                      {useTiers
+                        ? t('createEvent.totalTicketsLabel', { defaultValue: 'Gesamtzahl der Tickets (Obergrenze für das ganze Event)' })
+                        : t('createEvent.guestsLabel')}{' '}
+                      *
+                    </Label>
                     <Input
                       id="totalTickets"
                       type="number"
@@ -1135,6 +1208,14 @@ function CreateEventContent() {
                       placeholder={t('createEvent.enterGuestCount')}
                       required
                     />
+                    {useTiers && (
+                      <p className="text-xs text-muted-foreground">
+                        {t('createEvent.totalTicketsSharedHint', {
+                          defaultValue:
+                            'Kategorien ohne eigene Menge teilen sich diese Gesamtzahl. Kategorien mit Menge sind zusätzlich auf ihre Menge begrenzt.',
+                        })}
+                      </p>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -1461,6 +1542,7 @@ function CreateEventContent() {
                       </div>
                     )
                   })()}
+                  {renderTierTotalTickets()}
                   <button
                     type="button"
                     onClick={addTier}
@@ -1562,6 +1644,7 @@ function CreateEventContent() {
                           </div>
                         </div>
                       ))}
+                      {renderTierTotalTickets()}
                       <button
                         type="button"
                         onClick={addTier}
