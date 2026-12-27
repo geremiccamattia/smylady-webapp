@@ -635,7 +635,7 @@ function AssignmentDetail() {
           {!assignment.eventId && assignment.phase === 'availability' && (
             <p className="text-xs text-muted-foreground">
               {t('creatorDashboard.eventFollows', {
-                defaultValue: 'Die Eventseite entsteht, sobald die Brand gebucht hat.',
+                defaultValue: 'Den Link zur Eventseite bekommst du, sobald die Brand gebucht hat.',
               })}
             </p>
           )}

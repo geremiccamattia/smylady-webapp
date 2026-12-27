@@ -897,7 +897,7 @@ function OrderDetail() {
                 <p className="text-xs text-muted-foreground mt-2">
                   {t('brandDashboard.checkoutHint', {
                     defaultValue:
-                      'Du wirst zu Stripe weitergeleitet: Karte, SEPA-Lastschrift oder Überweisung. Die Rechnung bekommst du per E-Mail. Mit dem Zahlungseingang sind die Creator verbindlich gebucht und dein Event ist angelegt.',
+                      'Du wirst zu Stripe weitergeleitet: Karte, SEPA-Lastschrift oder Überweisung. Die Rechnung bekommst du per E-Mail. Mit dem Zahlungseingang sind die Creator verbindlich gebucht.',
                   })}
                 </p>
                 {payment?.status === 'failed' && (
@@ -2150,7 +2150,7 @@ function StatusHint({
           })
         : t('brandDashboard.hintOfferSent', {
             defaultValue:
-              'Unser Angebot liegt vor: Die Creator unten haben für das Event zugesagt. Sobald der Inhaber es annimmt und bezahlt, sind sie verbindlich gebucht und das Event ist angelegt.',
+              'Unser Angebot liegt vor: Die Creator unten haben für das Event zugesagt. Sobald der Inhaber es annimmt und bezahlt, sind sie verbindlich gebucht.',
           })
 
   // Zahlung: Was gerade los ist, hängt am Zahlungsstand, nicht nur am Status.
@@ -2161,7 +2161,7 @@ function StatusHint({
     payment?.status === 'processing'
       ? t('brandDashboard.hintAwaitingProcessing', {
           defaultValue:
-            'Die Zahlung wird verarbeitet. Sobald das Geld eingegangen ist, sind die Creator verbindlich gebucht und das Event ist angelegt – wir melden uns.',
+            'Die Zahlung wird verarbeitet. Sobald das Geld eingegangen ist, sind die Creator verbindlich gebucht – wir melden uns.',
         })
       : payment?.status === 'failed'
         ? t('brandDashboard.hintAwaitingFailed', {
@@ -2187,7 +2187,7 @@ function StatusHint({
     order.provisioning === 'failed'
       ? t('brandDashboard.hintConfirmedProvisioningFailed', {
           defaultValue:
-            'Zahlung eingegangen. Event und Buchung werden gerade nachgeholt – falls das länger dauert, melde dich bei office@shareyourparty.de.',
+            'Zahlung eingegangen. Die Buchung der Creator wird gerade nachgeholt – falls das länger dauert, melde dich bei office@shareyourparty.de.',
         })
       : provisioningOpen
         ? pollsExhausted
@@ -2196,7 +2196,7 @@ function StatusHint({
                 'Zahlung eingegangen. Event und Buchung brauchen gerade etwas länger – prüfe den Stand oder melde dich bei office@shareyourparty.de.',
             })
           : t('brandDashboard.hintConfirmedProvisioning', {
-              defaultValue: 'Zahlung eingegangen, danke! Wir legen gerade dein Event und die Buchung der Creator an.',
+              defaultValue: 'Zahlung eingegangen, danke! Wir buchen gerade die Creator für dein Event.',
             })
         : t('brandDashboard.hintConfirmed', {
             defaultValue:
