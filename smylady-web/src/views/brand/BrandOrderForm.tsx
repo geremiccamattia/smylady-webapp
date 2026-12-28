@@ -42,8 +42,6 @@ import {
 } from '@/services/brand'
 import { BrandGate, LoadingBars, OwnerOnlyHint, useBrandLabels } from '@/components/brand/brandShared'
 import { useBrandProfile } from '@/hooks/useBrandProfile'
-import { PayoutAccountRequired } from '@/components/settings/PayoutAccountRequired'
-import { usePayoutAccountStatus } from '@/hooks/useStripe'
 import { resolveImageUrl } from '@/lib/utils'
 import { BRAND_ORDERS_QUERY_KEY } from './BrandDashboard'
 
@@ -125,12 +123,6 @@ function OrderForm() {
   const params = useParams<{ id?: string }>()
   const editId = params?.id
   const { isOwner } = useBrandProfile()
-  // Ohne aktives Stripe-Auszahlungskonto kein neuer Auftrag (das Backend
-  // lehnt Anlegen und Einreichen ebenso ab). Entwürfe bleiben bearbeitbar.
-  // Gefragt ist das Konto des INHABERS. Für ein Mitglied lässt es sich hier
-  // nicht prüfen: Sein eigenes Konto zählt nicht, deshalb keine Sperre,
-  // sondern die Meldung beim Speichern.
-  const payout = usePayoutAccountStatus(isOwner)
 
   const [title, setTitle] = useState('')
   const [goal, setGoal] = useState('')
@@ -566,8 +558,10 @@ function OrderForm() {
       router.push(localePath(`/brand/orders/${order.id}`))
     },
     onError: (error: unknown) => {
-      // Die Meldung des Backends sagt „dein Auszahlungskonto" — für ein
-      // Mitglied stimmt das nicht, es fehlt das Konto des Inhabers.
+      // Anlegen und Einreichen verlangen kein Auszahlungskonto mehr. Der Zweig
+      // bleibt nur für die Übergangszeit, solange ein älteres Backend live ist
+      // und „dein Auszahlungskonto" meldet — für ein Mitglied stimmt das
+      // nicht, es fehlt das Konto des Inhabers.
       if (!isOwner && isPayoutAccountError(error)) {
         toast({
           variant: 'destructive',
@@ -595,7 +589,7 @@ function OrderForm() {
     if (buildPayload(true)) setConfirmSubmit(true)
   }
 
-  if ((editId && existing.isLoading) || (!editId && payout.isLoading)) {
+  if (editId && existing.isLoading) {
     return (
       <Card>
         <CardContent className="p-6">
@@ -637,24 +631,6 @@ function OrderForm() {
     )
   }
 
-  if (!editId && payout.known && !payout.ready) {
-    return (
-      <>
-        <div>
-          <Link
-            href={localePath('/brand')}
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-2"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            {t('common.back', { defaultValue: 'Zurück' })}
-          </Link>
-          <h1 className="text-3xl font-bold">{t('brandDashboard.newOrder', { defaultValue: 'Neuer Auftrag' })}</h1>
-        </div>
-        <PayoutAccountRequired role="brand" />
-      </>
-    )
-  }
-
   const updateRow = (index: number, patch: Partial<DeliverableRow>) =>
     setDeliverables((rows) => rows.map((row, i) => (i === index ? { ...row, ...patch } : row)))
 
@@ -684,9 +660,6 @@ function OrderForm() {
           })}
         </p>
       </div>
-
-      {/* Entwurf von vor der Regel: speichern geht, einreichen erst mit Konto. */}
-      {editId && payout.known && !payout.ready && <PayoutAccountRequired role="brand" />}
 
       <form
         // Enter in einem Textfeld löst nichts aus. Vorher reichte es den

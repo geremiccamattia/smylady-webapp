@@ -11,9 +11,10 @@ import { useLocalePath } from '@/hooks/useLocalePath'
  * Hinweis „Erst das Auszahlungskonto verbinden" mit dem Weg in die
  * Einstellungen (/settings#payout, dort springt die Stripe-Karte an).
  *
- * Brand: vor dem Anlegen eines Auftrags (Ticketerlöse aus ihren Events).
- * Creator: vor der Zusage (Vergütung nach dem Event). Das Backend lehnt
- * beides ohne aktives Konto ab; diese Karte sagt es vorher.
+ * Brand: nur für Ticketverkäufe im Event zum Auftrag (Ticketerlöse); Anlegen
+ * und Einreichen eines Auftrags gehen ohne Konto. Derzeit nicht eingebunden.
+ * Creator: vor der Zusage (Vergütung nach dem Event). Das Backend lehnt die
+ * Zusage ohne aktives Konto ab; diese Karte sagt es vorher.
  */
 export function PayoutAccountRequired({ role }: { role: 'brand' | 'creator' }) {
   const { t } = useTranslation()
@@ -31,7 +32,7 @@ export function PayoutAccountRequired({ role }: { role: 'brand' | 'creator' }) {
             {role === 'brand'
               ? t('payoutAccount.brandDesc', {
                   defaultValue:
-                    'Bevor du einen Auftrag anlegen kannst, verbinde dein Stripe-Konto. Darüber laufen die Ticketerlöse aus deinen Events. Die Einrichtung dauert ein paar Minuten.',
+                    'Für Ticketverkäufe in deinem Event brauchst du ein Auszahlungskonto bei Stripe. Darüber laufen die Ticketerlöse. Die Einrichtung dauert ein paar Minuten.',
                 })
               : t('payoutAccount.creatorDesc', {
                   defaultValue:

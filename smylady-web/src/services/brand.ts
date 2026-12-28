@@ -1060,11 +1060,18 @@ export function brandErrorStatus(error: unknown): number | undefined {
 }
 
 /**
- * Das Backend verlangt beim Anlegen und Einreichen das Auszahlungskonto des
- * INHABERS, auch wenn ein Mitglied den Auftrag anlegt. Die Meldung ist auf den
- * Inhaber zugeschnitten („Verbinde zuerst dein …") und wird am Wort erkannt.
+ * Fehlendes Stripe-Auszahlungskonto des Besitzers. Das Backend verlangt es nur
+ * noch für das Event zum Auftrag mit bezahlten Tickets (POST
+ * /brand-orders/:id/event, 409 mit Code BRAND_PAYOUT_ACCOUNT_REQUIRED).
+ * Erkannt am Code; das Wort „Auszahlungskonto" in der Meldung bleibt als
+ * Rückfall für ältere Backend-Stände, die beim Anlegen und Einreichen eines
+ * Auftrags noch ohne Code ablehnten.
  */
 export function isPayoutAccountError(error: unknown): boolean {
+  if (axios.isAxiosError(error)) {
+    const data = error.response?.data as { code?: unknown } | undefined
+    if (data?.code === 'BRAND_PAYOUT_ACCOUNT_REQUIRED') return true
+  }
   return /auszahlungskonto/i.test(readBrandError(error, ''))
 }
 

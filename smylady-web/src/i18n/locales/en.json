@@ -1055,7 +1055,7 @@
   },
   "payoutAccount": {
     "title": "Connect your Stripe payout account first",
-    "brandDesc": "Before you can create an order, connect your Stripe account. Ticket revenue from your events is paid out through it. Setup takes a few minutes.",
+    "brandDesc": "To sell tickets for your event, you need a payout account with Stripe. Ticket revenue is paid out through it. Setup takes a few minutes.",
     "creatorDesc": "Before you can accept, connect your Stripe account. We pay out your fee through it after the event. Setup takes a few minutes.",
     "connect": "Connect payout account"
   },
@@ -3401,6 +3401,7 @@
   },
   "creatorEvent": {
     "title": "Create creator event",
+    "payoutRequired": "For tickets with a price you need a payout account with Stripe. Connect it in the settings or create the event without paid tickets.",
     "choice": "Creator event",
     "choiceDesc": "The event for your brand order with creators",
     "chooseHow": "How would you like to add events?",

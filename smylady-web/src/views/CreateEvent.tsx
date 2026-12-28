@@ -13,7 +13,13 @@ import { useToast } from '@/hooks/use-toast'
 import { ToastAction } from '@/components/ui/toast'
 import { useGetConnectedAccount } from '@/hooks/useStripe'
 import { eventsService } from '@/services/events'
-import { brandService, isCreatorEventDayLocked, isCreatorEventLocationBound, type BrandOrder } from '@/services/brand'
+import {
+  brandService,
+  isCreatorEventDayLocked,
+  isCreatorEventLocationBound,
+  isPayoutAccountError,
+  type BrandOrder,
+} from '@/services/brand'
 import { useLocalePath } from '@/hooks/useLocalePath'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTranslation } from 'react-i18next'
@@ -584,6 +590,27 @@ function CreateEventContent({ brandOrder }: { brandOrder?: BrandOrder }) {
     return parseFloat(formData.price) > 0
   }
 
+  // Brand-Modus: fehlendes Auszahlungskonto bei bezahlten Tickets. Dieselbe
+  // Meldung für die Vorprüfung und den 409 BRAND_PAYOUT_ACCOUNT_REQUIRED.
+  const showBrandPayoutRequired = () => {
+    toast({
+      variant: 'destructive',
+      title: t('payoutAccount.title', { defaultValue: 'Erst Auszahlungskonto bei Stripe verbinden' }),
+      description: t('creatorEvent.payoutRequired', {
+        defaultValue:
+          'Für Tickets mit Preis brauchst du ein Auszahlungskonto bei Stripe. Verbinde es in den Einstellungen oder lege das Event ohne bezahlte Tickets an.',
+      }),
+      action: (
+        <ToastAction
+          altText={t('payoutAccount.connect', { defaultValue: 'Auszahlungskonto verbinden' })}
+          onClick={() => router.push(localePath('/settings#payout'))}
+        >
+          {t('payoutAccount.connect', { defaultValue: 'Auszahlungskonto verbinden' })}
+        </ToastAction>
+      ),
+    })
+  }
+
   const validateStep2 = () => {
     if (!formData.name) {
       toast({ variant: 'destructive', title: t('common.error'), description: t('createEvent.enterEventName') })
@@ -609,6 +636,10 @@ function CreateEventContent({ brandOrder }: { brandOrder?: BrandOrder }) {
     }
     const stripeReady = connectedAccount && connectedAccount.accountStatus === 'active'
     if (hasPaidTickets() && !stripeReady) {
+      if (brandOrder) {
+        showBrandPayoutRequired()
+        return false
+      }
       toast({
         variant: 'destructive',
         title: 'Stripe nicht verbunden',
@@ -695,6 +726,10 @@ function CreateEventContent({ brandOrder }: { brandOrder?: BrandOrder }) {
 
     const stripeReady = connectedAccount && connectedAccount.accountStatus === 'active'
     if (hasPaidTickets() && !stripeReady) {
+      if (brandOrder) {
+        showBrandPayoutRequired()
+        return
+      }
       toast({
         variant: 'destructive',
         title: 'Stripe nicht verbunden',
@@ -957,6 +992,13 @@ function CreateEventContent({ brandOrder }: { brandOrder?: BrandOrder }) {
       // No toast shown here - user will receive push notification about event approval status
       router.push('/my-events')
     } catch (error: unknown) {
+      // Event zum Auftrag mit bezahlten Tickets, aber ohne aktives
+      // Auszahlungskonto (409 BRAND_PAYOUT_ACCOUNT_REQUIRED): klar sagen und
+      // den Weg zur Stripe-Karte in den Einstellungen zeigen.
+      if (brandOrder && isPayoutAccountError(error)) {
+        showBrandPayoutRequired()
+        return
+      }
       const err = error as { response?: { data?: { message?: string } } }
       toast({
         variant: 'destructive',

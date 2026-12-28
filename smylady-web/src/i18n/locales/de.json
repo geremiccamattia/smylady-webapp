@@ -1068,7 +1068,7 @@
   },
   "payoutAccount": {
     "title": "Erst Auszahlungskonto bei Stripe verbinden",
-    "brandDesc": "Bevor du einen Auftrag anlegen kannst, verbinde dein Stripe-Konto. Darüber laufen die Ticketerlöse aus deinen Events. Die Einrichtung dauert ein paar Minuten.",
+    "brandDesc": "Für Ticketverkäufe in deinem Event brauchst du ein Auszahlungskonto bei Stripe. Darüber laufen die Ticketerlöse. Die Einrichtung dauert ein paar Minuten.",
     "creatorDesc": "Bevor du zusagen kannst, verbinde dein Stripe-Konto. Darüber zahlen wir dir die Vergütung nach dem Event aus. Die Einrichtung dauert ein paar Minuten.",
     "connect": "Auszahlungskonto verbinden"
   },
@@ -3223,6 +3223,7 @@
   },
   "creatorEvent": {
     "title": "Creator-Event anlegen",
+    "payoutRequired": "Für Tickets mit Preis brauchst du ein Auszahlungskonto bei Stripe. Verbinde es in den Einstellungen oder lege das Event ohne bezahlte Tickets an.",
     "choice": "Creator-Event",
     "choiceDesc": "Das Event zu deinem Brand-Auftrag mit Creatorn",
     "chooseHow": "Wie möchtest du Events hinzufügen?",
